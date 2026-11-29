@@ -1,10 +1,14 @@
 package tinderBack;
 
 import java.util.Set;
+import java.io.UnsupportedEncodingException;
+import java.math.BigInteger;
+import java.security.MessageDigest;
 import java.util.HashSet;
 import java.util.List;
 import database.*;
 
+import java.security.NoSuchAlgorithmException;
 
 
 public class FoodTinder {
@@ -101,33 +105,13 @@ base:      	for (Recipe breakfast : breakfasts) {
         }
     }
 
+
+//=========================================<Login and Register>======================================
+
     public String getSalt() throws FTException {
         try {
             return m_dbService.getSalt();
-        } catch (DBException dbe) {
-            throw new FTException(dbe.getMessage());
-        }
-    }
-
-    public void addUserQuery(String login, String password) throws FTException {
-        try {
-            return m_dbService.addUser(login, password);
-        } catch (DBException dbe) {
-            throw new FTException(dbe.getMessage());
-        }
-    }
-
-    public String getPassByLogin(String login) throws FTException {
-        try {
-            return m_dbService.getPassByLogin(login);
-        } catch (DBException dbe) {
-            throw new FTException(dbe.getMessage());
-        }
-    }
-
-    public String addToken(String token, long currentTime) throws FTException {
-        try {
-            return m_dbService.addToken(token, currentTime);
+            //return "abracadabra";
         } catch (DBException dbe) {
             throw new FTException(dbe.getMessage());
         }
@@ -137,10 +121,57 @@ base:      	for (Recipe breakfast : breakfasts) {
         return m_challengePool.getChallenge();
     }
 
-    public boolean checkChallenge(String challenge) {
-        return m_challengePool.checkChallenge(challenge);
+    public int addUserQuery(String login, String password) throws FTException {
+        try {
+            if (m_dbService.checkUserExistence(login) != null) {
+                return 0;
+            } else {
+                m_dbService.addUser(login, password);  
+                return 1; 
+            }
+        } catch (DBException dbe) {
+            throw new FTException(dbe.getMessage());
+        }
+        //System.out.println(login + ' ' + password);
     }
 
+    
+    public boolean checkPass(String login, String h_password, 
+        String s_challenge, String c_challenge) 
+        throws FTException, NoSuchAlgorithmException, UnsupportedEncodingException {
+        try {
+            if (checkChallenge(s_challenge)) {
 
+                String s_password = getPassByLogin(login) + c_challenge + s_challenge;
+                        
+                MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
+                byte[] server_hash = messageDigest.digest(s_password.getBytes("UTF-8"));
+
+                String hex_hash = String.format("%064x", new BigInteger(1, server_hash));
+                        //Можем хранить как Хекс или как массив байт, и сравнивать тоже
+                if (hex_hash.equals(h_password)) {
+                    addToken(hex_hash, System.currentTimeMillis());
+                    return true;
+                } else {
+                    return false;
+                }
+            }
+            return false;
+        } catch (DBException dbe) {
+            throw new FTException(dbe.getMessage());
+        }
+    }
+
+    private String getPassByLogin(String login) throws DBException {
+        return m_dbService.getPassByLogin(login);
+    }
+
+    private void addToken(String token, long currentTime) throws DBException {
+        m_dbService.addToken(token, currentTime);
+    }
+
+    private boolean checkChallenge(String challenge) {
+        return m_challengePool.checkChallenge(challenge);
+    }
     
 }

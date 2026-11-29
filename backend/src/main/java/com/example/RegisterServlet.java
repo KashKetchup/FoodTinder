@@ -50,8 +50,8 @@ public class RegisterServlet extends FTServlet{
         
         PrintWriter out = resp.getWriter();
         try {
-            foodTinder.addUserQuery(login, pass);
-            out.print("{\"state_flag\": \"1\"}");
+            int add_flag = foodTinder.addUserQuery(login, pass);
+            out.print("{\"state_flag\": \"1\", \"user_exist\": \"" + add_flag + "\";}");
 
         } catch (FTException fte) {
             out.print("{\"state_flag\": \"0\"}");
