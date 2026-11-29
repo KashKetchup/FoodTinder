@@ -49,8 +49,8 @@
 
     <servlet>
         <servlet-name>register</servlet-name>
-        <servlet-class>com.example.RegisterServlet.java</servlet-class>
-    <servlet>
+        <servlet-class>com.example.RegisterServlet</servlet-class>
+    </servlet>
     <servlet-mapping>
         <servlet-name>register</servlet-name>
         <url-pattern>/backend/register</url-pattern>
@@ -59,8 +59,8 @@
 
     <servlet>
         <servlet-name>login</servlet-name>
-        <servlet-class>com.example.LoginServlet.java</servlet-class>
-    <servlet>
+        <servlet-class>com.example.LoginServlet</servlet-class>
+    </servlet>
     <servlet-mapping>
         <servlet-name>login</servlet-name>
         <url-pattern>/backend/login</url-pattern>

@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.Map.Entry;
 
 public class ChallengePool {
-    private static HashMap<String, Long> pool;
+    private static HashMap<String, Long> pool = new HashMap<String, Long>();
     private static final long OFFSET_MILLIS = 60 * 60 * 1000;
 
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
