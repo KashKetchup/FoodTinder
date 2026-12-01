@@ -105,16 +105,19 @@ base:      	for (Recipe breakfast : breakfasts) {
         }
     }
 
+   
+
 
 //=========================================<Login and Register>======================================
 
     public String getSalt() throws FTException {
-        try {
-            return m_dbService.getSalt();
-            //return "abracadabra";
-        } catch (DBException dbe) {
-            throw new FTException(dbe.getMessage());
-        }
+        return "abracadabra";
+        // try {
+        //     //return m_dbService.getSalt();
+            
+        // } catch (DBException dbe) {
+        //     throw new FTException(dbe.getMessage());
+        // }
     }
 
     public String getChallenge() {
@@ -122,19 +125,34 @@ base:      	for (Recipe breakfast : breakfasts) {
     }
 
     public int addUserQuery(String login, String password) throws FTException {
+        return 0;
+        //try {
+            // if (m_dbService.checkUserExistence(login) != null) {
+            //     return 0;
+            // } else {
+            //     m_dbService.addUser(login, password);  
+            //     return 1; 
+            // }
+            
+        // } catch (DBException dbe) {
+        //     throw new FTException(dbe.getMessage());
+        // }
+        //System.out.println(login + ' ' + password);
+    }
+
+     public Profile getProfile(String token) throws FTException {
         try {
-            if (m_dbService.checkUserExistence(login) != null) {
-                return 0;
+            String login = m_dbService.checkToken(token);
+            if (login != null) {
+                Profile profile = m_dbService.getProfile(login);
+                return profile;
             } else {
-                m_dbService.addUser(login, password);  
-                return 1; 
+                return null;
             }
         } catch (DBException dbe) {
             throw new FTException(dbe.getMessage());
         }
-        //System.out.println(login + ' ' + password);
     }
-
     
     public boolean checkPass(String login, String h_password, 
         String s_challenge, String c_challenge) 
@@ -150,7 +168,7 @@ base:      	for (Recipe breakfast : breakfasts) {
                 String hex_hash = String.format("%064x", new BigInteger(1, server_hash));
                         //Можем хранить как Хекс или как массив байт, и сравнивать тоже
                 if (hex_hash.equals(h_password)) {
-                    addToken(hex_hash, System.currentTimeMillis());
+                    addToken(hex_hash, login, System.currentTimeMillis());
                     return true;
                 } else {
                     return false;
@@ -163,15 +181,61 @@ base:      	for (Recipe breakfast : breakfasts) {
     }
 
     private String getPassByLogin(String login) throws DBException {
-        return m_dbService.getPassByLogin(login);
+        //return m_dbService.getPassByLogin(login);
+        return "something";
     }
 
-    private void addToken(String token, long currentTime) throws DBException {
-        m_dbService.addToken(token, currentTime);
+    private void addToken(String token, String login, long currentTime) throws DBException {
+        //m_dbService.addToken(token, String login, currentTime);
     }
 
     private boolean checkChallenge(String challenge) {
         return m_challengePool.checkChallenge(challenge);
+    }
+
+    public boolean checkToken(String token) {
+        try {
+            String login = m_dbService.checkToken(token);
+            return (login != null);
+        } catch (DBException dbe) {
+            return false;
+        }
+    }
+
+    public boolean updateProfile(String token, Profile updateProfile) throws FTException {
+        try {
+            String login = m_dbService.checkToken(token);
+            if (login != null) {
+                m_dbService.updateProfile(login, updateProfile);
+                return true;
+            } else {
+                return false;
+            }
+        } catch (DBException dbe) {
+            throw new FTException(dbe.getMessage());
+        }
+    }
+
+    public List<Recipe> getFavorite(String token) throws FTException {
+        try {
+            String login = m_dbService.checkToken(token);
+        
+            List<Recipe> favoriteRecipes = m_dbService.getFavorites(login);
+            return favoriteRecipes;
+        
+        } catch (DBException dbe) {
+            throw new FTException(dbe.getMessage());
+        }
+    }
+
+    public boolean likeRecipe(String token, int recipeId) throws FTException {
+        try {
+            String login = m_dbService.checkToken(token);
+            m_dbService.addFavoriteRecipe(login, recipeId);
+            return true;
+        } catch (DBException dbe) {
+            return false;
+        }
     }
     
 }

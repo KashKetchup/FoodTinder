@@ -63,7 +63,9 @@ public class LoginServlet extends FTServlet{
             
         try {
             if (foodTinder.checkPass(login, h_password, s_challenge, c_challenge)) {
-                out.print("{\"state_flag\": \"1\"}");
+                out.print("{\"state_flag\": \"1\", \"enter_flag\": \"1\"}");
+            } else {
+                out.print("{\"state_flag\": \"1\", \"enter_flag\": \"0\"}");
             }
         } catch (FTException fte) {
             out.print("{\"state_flag\": \"0\"}");
