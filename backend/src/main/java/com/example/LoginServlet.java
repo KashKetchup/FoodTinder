@@ -2,10 +2,11 @@ package com.example;
 
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.math.BigInteger;
-import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import dto.LoginRequest;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -13,6 +14,8 @@ import tinderBack.FTException;
 import tomcatIntegration.FTServlet;
 
 public class LoginServlet extends FTServlet{
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Override 
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) 
@@ -28,8 +31,6 @@ public class LoginServlet extends FTServlet{
         try {
             String salt = foodTinder.getSalt();
             String challenge = foodTinder.getChallenge();
-
-            System.out.println(salt + ' ' + challenge);
 
             if (salt == null || challenge == null) {
                 jsonOut = "{\"state_flag\": \"0\"}";
@@ -56,10 +57,12 @@ public class LoginServlet extends FTServlet{
 
         PrintWriter out = resp.getWriter();
 
-        String s_challenge = req.getParameter("s_challenge");
-        String login = req.getParameter("Login");
-        String h_password = req.getParameter("Password");       //В hex фoрмате
-        String c_challenge = req.getParameter("c_challenge");
+        LoginRequest loginRequest = objectMapper.readValue(req.getInputStream(), LoginRequest.class);
+
+        String s_challenge = loginRequest.servChallenge();
+        String login = loginRequest.login();
+        String h_password = loginRequest.password();    //В hex фoрмате
+        String c_challenge = loginRequest.clientChallenge();
             
         try {
             if (foodTinder.checkPass(login, h_password, s_challenge, c_challenge)) {

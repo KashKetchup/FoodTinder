@@ -65,4 +65,44 @@
         <servlet-name>login</servlet-name>
         <url-pattern>/backend/login</url-pattern>
     </servlet-mapping>
+
+
+    <servlet>
+        <servlet-name>like</servlet-name>
+        <servlet-class>com.example.LikeServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>like</servlet-name>
+        <url-pattern>/backend/like</url-pattern>
+    </servlet-mapping>
+
+
+    <servlet>
+        <servlet-name>favorite</servlet-name>
+        <servlet-class>com.example.FavoriteServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>favorite</servlet-name>
+        <url-pattern>/backend/favorites</url-pattern>
+    </servlet-mapping>
+
+
+    <servlet>
+        <servlet-name>temper</servlet-name>
+        <servlet-class>com.example.TemperServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>temper</servlet-name>
+        <url-pattern>/backend/temper</url-pattern>
+    </servlet-mapping>
+
+
+    <servlet>
+        <servlet-name>untemper</servlet-name>
+        <servlet-class>com.example.UntemperServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>untemper</servlet-name>
+        <url-pattern>/backend/untemper</url-pattern>
+    </servlet-mapping>
 </web-app>

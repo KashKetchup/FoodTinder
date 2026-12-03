@@ -3,6 +3,9 @@ package com.example;
 import java.io.IOException;
 import java.io.PrintWriter;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import dto.RegisterRequest;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -11,6 +14,7 @@ import tomcatIntegration.FTServlet;
 
 public class RegisterServlet extends FTServlet{
 
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Override 
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) 
@@ -45,8 +49,11 @@ public class RegisterServlet extends FTServlet{
     @Override 
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
     throws ServletException, IOException {
-        String login = req.getParameter("Login");
-        String pass = req.getParameter("Password");
+
+        RegisterRequest regQuery = objectMapper.readValue(req.getInputStream(), RegisterRequest.class);
+
+        String login = regQuery.login();
+        String pass = regQuery.pass();
         
         PrintWriter out = resp.getWriter();
         try {

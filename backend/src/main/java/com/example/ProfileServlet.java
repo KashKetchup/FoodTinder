@@ -3,6 +3,10 @@ package com.example;
 import java.io.IOException;
 import java.io.PrintWriter;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import dto.TokenRequest;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -10,7 +14,9 @@ import tomcatIntegration.FTServlet;
 import tinderBack.FTException;
 import tinderBack.Profile;
 
-public class ProfileServlet extends FTServlet{
+public class ProfileServlet extends FTServlet {
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Override 
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) 
@@ -20,7 +26,7 @@ public class ProfileServlet extends FTServlet{
 
         PrintWriter out = resp.getWriter();
         try {
-            String token = req.getParameter("Token");
+            String token = objectMapper.readValue(req.getInputStream(), TokenRequest.class).token();
             Profile profile = foodTinder.getProfile(token);
             String jsonOut;
             if (profile == null) {
@@ -69,20 +75,12 @@ public class ProfileServlet extends FTServlet{
 
         PrintWriter out = resp.getWriter();
 
+        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
         try {
-            String token = req.getParameter("Token");
+            String token = objectMapper.readValue(req.getInputStream(), TokenRequest.class).token();
 
-            
-
-            int id = Integer.parseInt(req.getParameter("id"));
-            String name = req.getParameter("name");
-            String birthday = req.getParameter("birthday");
-            String gender = req.getParameter("gender");
-            float height = Float.parseFloat(req.getParameter("height"));
-            float weight = Float.parseFloat(req.getParameter("weight"));
-            String email = req.getParameter("email");
-
-            Profile updateProfile = new Profile(id, name, birthday, gender, height, weight, email);
+            Profile updateProfile = objectMapper.readValue(req.getInputStream(), Profile.class);
             boolean result = foodTinder.updateProfile(token, updateProfile);
 
             if (result) {

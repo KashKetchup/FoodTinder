@@ -193,15 +193,6 @@ base:      	for (Recipe breakfast : breakfasts) {
         return m_challengePool.checkChallenge(challenge);
     }
 
-    public boolean checkToken(String token) {
-        try {
-            String login = m_dbService.checkToken(token);
-            return (login != null);
-        } catch (DBException dbe) {
-            return false;
-        }
-    }
-
     public boolean updateProfile(String token, Profile updateProfile) throws FTException {
         try {
             String login = m_dbService.checkToken(token);
@@ -216,10 +207,12 @@ base:      	for (Recipe breakfast : breakfasts) {
         }
     }
 
-    public List<Recipe> getFavorite(String token) throws FTException {
+    public List<Recipe> getFavorite(String token) throws FTException, TokenAccessException {
         try {
             String login = m_dbService.checkToken(token);
-        
+            if (login == null) {
+                throw new TokenAccessException("Uncorrect token");
+            }
             List<Recipe> favoriteRecipes = m_dbService.getFavorites(login);
             return favoriteRecipes;
         
@@ -228,10 +221,42 @@ base:      	for (Recipe breakfast : breakfasts) {
         }
     }
 
-    public boolean likeRecipe(String token, int recipeId) throws FTException {
+    public boolean likeRecipe(String token, int recipeId) 
+    throws FTException, TokenAccessException {
         try {
             String login = m_dbService.checkToken(token);
+            if (login == null) {
+                throw new TokenAccessException("Uncorrect token");
+            }
             m_dbService.addFavoriteRecipe(login, recipeId);
+            return true;
+        } catch (DBException dbe) {
+            return false;
+        }
+    }
+
+    public boolean temperRecipe(String token, int recipeId) 
+    throws FTException, TokenAccessException {
+        try {
+            String login = m_dbService.checkToken(token);
+            if (login == null) {
+                throw new TokenAccessException("Uncorrect token");
+            }
+            m_dbService.addTemperRecipe(login, recipeId);
+            return true;
+        } catch (DBException dbe) {
+            return false;
+        }
+    }
+
+    public boolean untemperRecipes(String token) 
+    throws FTException, TokenAccessException {
+        try {
+            String login = m_dbService.checkToken(token);
+            if (login == null) {
+                throw new TokenAccessException("Uncorrect token");
+            }
+            m_dbService.untemperRecipes(login);
             return true;
         } catch (DBException dbe) {
             return false;
