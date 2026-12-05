@@ -29,15 +29,15 @@ public class RegisterServlet extends FTServlet{
             String salt = foodTinder.getSalt();
             
             if (salt == null) {
-                jsonOut = "{\"state_flag\": \"0\"}";
+                jsonOut = "{\"state_flag\": 0}";
             } else {
                 jsonOut = String.format(
-                    "{\"state_flag\": \"1\", \"salt\": \"%s\"}", salt);
+                    "{\"state_flag\": 1, \"salt\": \"%s\"}", salt);
             }
             out.print(jsonOut);
             out.flush();
         } catch (FTException fte) {
-            out.print("{\"state_flag\": \"0\"}");
+            out.print("{\"state_flag\": 0}");
             System.out.println("\nRegisterServlet: Error while accessing to FoodTinder:\n" 
                 + fte.getMessage());
         } finally {
@@ -58,10 +58,10 @@ public class RegisterServlet extends FTServlet{
         PrintWriter out = resp.getWriter();
         try {
             int add_flag = foodTinder.addUserQuery(login, pass);
-            out.print("{\"state_flag\": \"1\", \"user_exist\": \"" + add_flag + "\";}");
+            out.print("{\"state_flag\": 1, \"user_exist\": \"" + add_flag + "\";}");
 
         } catch (FTException fte) {
-            out.print("{\"state_flag\": \"0\"}");
+            out.print("{\"state_flag\": 0}");
             System.out.println("RegisterServlet: Cannot add new User: \n" + fte.getMessage());
         }
     }

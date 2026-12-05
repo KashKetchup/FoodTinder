@@ -44,9 +44,9 @@ public class LikeServlet extends FTServlet {
                 }
                 
                 if (result) {
-                    out.print("{\"state_flag\": \"1\", \"access_flag\": \"1\", \"like_flag\": \"1\"}");
+                    out.print("{\"state_flag\": 1, \"access_flag\": 1, \"like_flag\": 1}");
                 } else {
-                    out.print("{\"state_flag\": \"1\", \"access_flag\": \"1\", \"like_flag\": \"0\"}");
+                    out.print("{\"state_flag\": 1, \"access_flag\": 1, \"like_flag\": 0}");
                 }
                 
             } else {
@@ -57,15 +57,15 @@ public class LikeServlet extends FTServlet {
         } catch (FTException fte) {
             System.out.println("\nLikeServlet: Error while accessing to FoodTinder:\n" 
                 + fte.getMessage());
-            out.print("{\"state_flag\": \"0\"}");
+            out.print("{\"state_flag\": 0}");
             out.flush();
         } catch (IllegalArgumentException iae) {
             System.out.println("\nLikeServlet: Incorrect recipe id or operation:\n" 
                 + iae.getMessage());
-            out.print("{\"state_flag\": \"0\"}");
+            out.print("{\"state_flag\": 0}");
             out.flush();
         } catch (TokenAccessException tae) {
-            out.print("{\"state_flag\": \"1\", \"access_flag\": \"0\"}");
+            out.print("{\"state_flag\": 1, \"access_flag\": 0}");
         } finally {
             out.close();
         }

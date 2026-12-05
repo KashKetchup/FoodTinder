@@ -68,6 +68,16 @@
 
 
     <servlet>
+        <servlet-name>profile</servlet-name>
+        <servlet-class>com.example.ProfileServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>profile</servlet-name>
+        <url-pattern>/backend/profile</url-pattern>
+    </servlet-mapping>
+
+
+    <servlet>
         <servlet-name>like</servlet-name>
         <servlet-class>com.example.LikeServlet</servlet-class>
     </servlet>

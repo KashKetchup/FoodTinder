@@ -29,9 +29,9 @@ public class UntemperServlet extends FTServlet {
             
             boolean result = foodTinder.untemperRecipes(token);
             if (result) {
-                out.print("{\"state_flag\": \"1\", \"access_flag\": \"1\", \"temper_flag\": \"1\"}");
+                out.print("{\"state_flag\": 1, \"access_flag\": 1, \"temper_flag\": 1}");
             } else {
-                out.print("{\"state_flag\": \"1\", \"access_flag\": \"1\", \"temper_flag\": \"0\"}");
+                out.print("{\"state_flag\": 1, \"access_flag\": 1, \"temper_flag\": 0}");
             }
                 
             
@@ -39,10 +39,10 @@ public class UntemperServlet extends FTServlet {
         } catch (FTException fte) {
             System.out.println("\nTemperServlet: Error while accessing to FoodTinder:\n" 
                 + fte.getMessage());
-            out.print("{\"state_flag\": \"0\"}");
+            out.print("{\"state_flag\": 0}");
             out.flush();
         } catch (TokenAccessException tae) {
-            out.print("{\"state_flag\": \"1\", \"access_flag\": \"0\"}");
+            out.print("{\"state_flag\": 1, \"access_flag\": 0}");
         } finally {
             out.close();
         }

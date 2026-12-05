@@ -21,6 +21,7 @@ import org.apache.tomcat.jdbc.pool.PoolProperties;
 import tinderBack.Diet;
 import tinderBack.FoodTag;
 import tinderBack.Ingredient;
+import tinderBack.Profile;
 import tinderBack.Recipe;
 
 import java.sql.Connection;
@@ -740,5 +741,64 @@ public class DatabaseService {
 		} catch (SQLException e) {
 			throw new DBException("Couldn't get recipe: " + e.getMessage());
 		}
+	}
+
+
+//=========================================Test_Methods==========================================
+
+	public String getSalt() throws DBException{
+		return "abracadabra";
+	}
+
+	public int checkToken(String token) throws DBException{
+		return 132;
+	}
+
+	public Profile getProfile(int uid) throws DBException {
+		return new Profile(132, "Sharomyga", "", "", 0.0, 0.0, "");
+	}
+
+	public void updateProfile(int uid, Profile updateProfile) throws DBException {
+		System.out.println("Допустим обновили: ");
+	}
+
+	public List<Recipe> getFavorites(int uid) throws DBException {
+		return getBreakfasts(1, null, null, null, null);
+	}
+
+	public void addFavorite(int uid, int recipeId) {
+		System.out.println("Add favorite: " + Integer.toString(recipeId));
+	}
+
+	public void removeFavorite(int uid, int recipeId) {
+		System.out.println("Remove favorite: " + Integer.toString(recipeId));
+	}
+
+	public void addTempered(int uid, int recipeId) {
+		System.out.println("Add temper: " + Integer.toString(recipeId));
+	}
+
+	public void resetTempered(int uid) {
+		System.out.println("Untemper: ");
+	}
+
+	public boolean checkUserExistence(String login) throws DBException{
+		return true;
+	}
+
+	public void addUser(String login, String password) throws DBException {
+
+	}
+
+	public int getIdByLogin(String login) throws DBException {
+		return 132;
+	}
+
+	public String getPassByLogin(String login) throws DBException {
+		return "abracadabra";
+	}
+
+	public void addToken(String hexHash, int uid, long livingTime) throws DBException {
+
 	}
 }

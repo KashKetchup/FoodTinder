@@ -6,17 +6,17 @@ import tinderBack.Recipe;
 public class ServletUtils {
 	public static String convertRecipeToJSON(Recipe recipe) {
 		return String.format(
-                "{\"id\": \"%d\"" + 
+                "{\"id\": %d" + 
                 ", \"title\": \"%s\"" + 
                 ", \"description\": \"%s\"" + 
                 ", \"image_url\": \"%s\"" +
-                ", \"cookingTime\": \"%d\"" +
-                ", \"rate\": \"%d\"" +
+                ", \"cookingTime\": %d" +
+                ", \"rate\": %d" +
                 ", \"calories\": \"%f\"" +
                 ", \"proteins\": \"%f\"" +
                 ", \"fats\": \"%f\"" +
                 ", \"carbs\": \"%f\"" +
-                ", \"difficulty\": \"%d\"}",
+                ", \"difficulty\": %d}",
                 recipe.recipeId(), recipe.name(),
                 recipe.description(), recipe.imagePath(),
                 recipe.cookingTime(), recipe.rate(), 
@@ -26,7 +26,7 @@ public class ServletUtils {
 	
 	public static String convertDietToJSON(Diet diet) {
 		return String.format(
-				"{\"id\": \"%d\"" + 
+				"{\"id\": %d" + 
 			    ", \"description\": \"%s\"" +
 			    ", \"breakfast\": %s" +
 			    ", \"lunch\": %s" +

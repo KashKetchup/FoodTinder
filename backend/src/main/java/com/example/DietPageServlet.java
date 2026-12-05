@@ -5,9 +5,6 @@ import tinderBack.FTException;
 
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.util.stream.Collectors;
-
-import org.apache.commons.lang3.StringUtils;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -48,12 +45,12 @@ public class DietPageServlet extends FTServlet{
         } catch (FTException e) {
             System.out.println("\nDietPageServlet: Error while accessing to FoodTinder:\n" 
                 + e.getMessage());
-            out.print("{\"state_flag\": \"0\"}");
+            out.print("{\"state_flag\": 0}");
             out.flush();
         } catch (NumberFormatException nfe) {
             System.out.println("\nDietPageServlet: Unable to determine ID:\n" 
                 + nfe.getMessage());
-            out.print("{\"state_flag\": \"0\"}");
+            out.print("{\"state_flag\": 0}");
             out.flush();
         }finally { 
             out.close();

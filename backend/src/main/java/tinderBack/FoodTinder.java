@@ -112,13 +112,11 @@ base:      	for (Recipe breakfast : breakfasts) {
 //=========================================<Login and Register>======================================
 
     public String getSalt() throws FTException {
-        return "abracadabra";
-        // try {
-        //     //return m_dbService.getSalt();
-            
-        // } catch (DBException dbe) {
-        //     throw new FTException(dbe.getMessage());
-        // }
+        try {
+            return m_dbService.getSalt();
+        } catch (DBException dbe) {
+            throw new FTException(dbe.getMessage());
+        }
     }
 
     public String getChallenge() {
@@ -126,26 +124,24 @@ base:      	for (Recipe breakfast : breakfasts) {
     }
 
     public int addUserQuery(String login, String password) throws FTException {
-        return 0;
-        //try {
-            // if (m_dbService.checkUserExistence(login) != null) {
-            //     return 0;
-            // } else {
-            //     m_dbService.addUser(login, password);  
-            //     return 1; 
-            // }
+        try {
+            if (m_dbService.checkUserExistence(login)) {
+                return 0;
+            } else {
+                m_dbService.addUser(login, password);  
+                return 1; 
+            }
             
-        // } catch (DBException dbe) {
-        //     throw new FTException(dbe.getMessage());
-        // }
-        //System.out.println(login + ' ' + password);
+        } catch (DBException dbe) {
+            throw new FTException(dbe.getMessage());
+        }
     }
 
      public Profile getProfile(String token) throws FTException {
         try {
-            String login = m_dbService.checkToken(token);
-            if (login != null) {
-                Profile profile = m_dbService.getProfile(login);
+            int uid = m_dbService.checkToken(token);
+            if (uid != 0) {
+                Profile profile = m_dbService.getProfile(uid);
                 return profile;
             } else {
                 return null;
@@ -161,7 +157,7 @@ base:      	for (Recipe breakfast : breakfasts) {
         try {
             if (m_challengePool.checkChallenge(s_challenge)) {
 
-                String s_password = getPassByLogin(login) + c_challenge + s_challenge;
+                String s_password = m_dbService.getPassByLogin(login) + c_challenge + s_challenge;
                         
                 MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
                 byte[] server_hash = messageDigest.digest(s_password.getBytes("UTF-8"));
@@ -169,7 +165,8 @@ base:      	for (Recipe breakfast : breakfasts) {
                 String hex_hash = String.format("%064x", new BigInteger(1, server_hash));
                         //Можем хранить как Хекс или как массив байт, и сравнивать тоже
                 if (hex_hash.equals(h_password)) {
-                    addToken(hex_hash, login, System.currentTimeMillis());
+                    m_dbService.addToken(hex_hash, m_dbService.getIdByLogin(login), 
+                        System.currentTimeMillis() + OFFSET_MILLIS);
                     return true;
                 } else {
                     return false;
@@ -181,20 +178,11 @@ base:      	for (Recipe breakfast : breakfasts) {
         }
     }
 
-    private String getPassByLogin(String login) throws DBException {
-        //return m_dbService.getPassByLogin(login);
-        return "something";
-    }
-
-    private void addToken(String token, String login, long currentTime) throws DBException {
-        //m_dbService.addToken(token, login, currentTime + OFFSET_MILLIS);
-    }
-
     public boolean updateProfile(String token, Profile updateProfile) throws FTException {
         try {
-            String login = m_dbService.checkToken(token);
-            if (login != null) {
-                m_dbService.updateProfile(login, updateProfile);
+            int uid = m_dbService.checkToken(token);
+            if (uid != 0) {
+                m_dbService.updateProfile(uid, updateProfile);
                 return true;
             } else {
                 return false;
@@ -206,11 +194,11 @@ base:      	for (Recipe breakfast : breakfasts) {
 
     public List<Recipe> getFavorite(String token) throws FTException, TokenAccessException {
         try {
-            String login = m_dbService.checkToken(token);
-            if (login == null) {
+            int uid = m_dbService.checkToken(token);
+            if (uid == 0) {
                 throw new TokenAccessException("Uncorrect token");
             }
-            List<Recipe> favoriteRecipes = m_dbService.getFavorites(login);
+            List<Recipe> favoriteRecipes = m_dbService.getFavorites(uid);
             return favoriteRecipes;
         
         } catch (DBException dbe) {
@@ -221,11 +209,11 @@ base:      	for (Recipe breakfast : breakfasts) {
     public boolean likeRecipe(String token, int recipeId) 
     throws FTException, TokenAccessException {
         try {
-            String login = m_dbService.checkToken(token);
-            if (login == null) {
+            int uid = m_dbService.checkToken(token);
+            if (uid == 0) {
                 throw new TokenAccessException("Uncorrect token");
             }
-            m_dbService.addFavoriteRecipe(login, recipeId);
+            m_dbService.addFavorite(uid, recipeId);
             return true;
         } catch (DBException dbe) {
             return false;
@@ -235,11 +223,11 @@ base:      	for (Recipe breakfast : breakfasts) {
     public boolean unlikeRecipe(String token, int recipeId) 
     throws FTException, TokenAccessException {
         try {
-            String login = m_dbService.checkToken(token);
-            if (login == null) {
+            int uid = m_dbService.checkToken(token);
+            if (uid == 0) {
                 throw new TokenAccessException("Uncorrect token");
             }
-            m_dbService.removeFavoriteRecipe(login, recipeId);
+            m_dbService.removeFavorite(uid, recipeId);
             return true;
         } catch (DBException dbe) {
             return false;
@@ -249,11 +237,11 @@ base:      	for (Recipe breakfast : breakfasts) {
     public boolean temperRecipe(String token, int recipeId) 
     throws FTException, TokenAccessException {
         try {
-            String login = m_dbService.checkToken(token);
-            if (login == null) {
+            int uid = m_dbService.checkToken(token);
+            if (uid == 0) {
                 throw new TokenAccessException("Uncorrect token");
             }
-            m_dbService.addTemperRecipe(login, recipeId);
+            m_dbService.addTempered(uid, recipeId);
             return true;
         } catch (DBException dbe) {
             return false;
@@ -263,11 +251,11 @@ base:      	for (Recipe breakfast : breakfasts) {
     public boolean untemperRecipes(String token) 
     throws FTException, TokenAccessException {
         try {
-            String login = m_dbService.checkToken(token);
-            if (login == null) {
+            Integer uid = m_dbService.checkToken(token);
+            if (uid.equals(null)) {
                 throw new TokenAccessException("Uncorrect token");
             }
-            m_dbService.untemperRecipes(login);
+            m_dbService.resetTempered(uid);
             return true;
         } catch (DBException dbe) {
             return false;

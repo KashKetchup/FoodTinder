@@ -35,7 +35,7 @@ public class FavoriteServlet extends FTServlet {
             
             List<Recipe> favoriteRecipes = foodTinder.getFavorite(token);
 
-            String jsonOut = "{\"state_flag\": \"1\", \"access_flag\": \"1\", recipes:" 
+            String jsonOut = "{\"state_flag\": 1, \"access_flag\": 1, recipes:" 
                 + StringUtils.join('[', 
                 favoriteRecipes.stream().map(recipe -> ServletUtils.convertRecipeToJSON(recipe))
                 .collect(Collectors.joining(", ")), ']');
@@ -44,10 +44,10 @@ public class FavoriteServlet extends FTServlet {
         } catch (FTException fte) {
             System.out.println("\nFavoriteServlet: Error while accessing to FoodTinder:\n" 
                 + fte.getMessage());
-            out.print("{\"state_flag\": \"0\"}");
+            out.print("{\"state_flag\": 0}");
             out.flush();
         } catch (TokenAccessException tae) {
-            out.print("{\"state_flag\": \"1\", \"access_flag\": \"0\"}");
+            out.print("{\"state_flag\": 1, \"access_flag\": 0}");
         } finally {
             out.close();
         }

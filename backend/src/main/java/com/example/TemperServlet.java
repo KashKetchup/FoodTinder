@@ -32,9 +32,9 @@ public class TemperServlet extends FTServlet {
             
                 boolean result = foodTinder.temperRecipe(token, recipeId);
                 if (result) {
-                    out.print("{\"state_flag\": \"1\", \"access_flag\": \"1\", \"temper_flag\": \"1\"}");
+                    out.print("{\"state_flag\": 1, \"access_flag\": 1, \"temper_flag\": 1}");
                 } else {
-                    out.print("{\"state_flag\": \"1\", \"access_flag\": \"1\", \"temper_flag\": \"0\"}");
+                    out.print("{\"state_flag\": 1, \"access_flag\": 1, \"temper_flag\": 0}");
                 }
                 
             } else {
@@ -45,15 +45,15 @@ public class TemperServlet extends FTServlet {
         } catch (FTException fte) {
             System.out.println("\nTemperServlet: Error while accessing to FoodTinder:\n" 
                 + fte.getMessage());
-            out.print("{\"state_flag\": \"0\"}");
+            out.print("{\"state_flag\": 0}");
             out.flush();
         } catch (IllegalArgumentException iae) {
             System.out.println("\nTemperServlet: Incorrect recipe id:\n" 
                 + iae.getMessage());
-            out.print("{\"state_flag\": \"0\"}");
+            out.print("{\"state_flag\": 0}");
             out.flush();
         } catch (TokenAccessException tae) {
-            out.print("{\"state_flag\": \"1\", \"access_flag\": \"0\"}");
+            out.print("{\"state_flag\": 1, \"access_flag\": 0}");
         } finally {
             out.close();
         }

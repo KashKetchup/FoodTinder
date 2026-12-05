@@ -33,16 +33,16 @@ public class LoginServlet extends FTServlet{
             String challenge = foodTinder.getChallenge();
 
             if (salt == null || challenge == null) {
-                jsonOut = "{\"state_flag\": \"0\"}";
+                jsonOut = "{\"state_flag\": 0}";
             } else {
-                jsonOut = String.format("{\"state_flag\": \"1\", \"salt\": \"%s\"," 
+                jsonOut = String.format("{\"state_flag\": 1, \"salt\": \"%s\"," 
                     + " \"challenge\": \"%s\"}",
                 salt, challenge
                 );
             }
             out.print(jsonOut);
         } catch (FTException fte) {
-            out.print("{\"state_flag\": \"0\"}");
+            out.print("{\"state_flag\": 0}");
             System.out.println("LoginServlet: Cannot get salt or challenge:\n" + fte.getMessage());
         } finally {
             out.close();
@@ -66,15 +66,15 @@ public class LoginServlet extends FTServlet{
             
         try {
             if (foodTinder.checkPass(login, h_password, s_challenge, c_challenge)) {
-                out.print("{\"state_flag\": \"1\", \"enter_flag\": \"1\"}");
+                out.print("{\"state_flag\": 1, \"enter_flag\": 1}");
             } else {
-                out.print("{\"state_flag\": \"1\", \"enter_flag\": \"0\"}");
+                out.print("{\"state_flag\": 1, \"enter_flag\": 0}");
             }
         } catch (FTException fte) {
-            out.print("{\"state_flag\": \"0\"}");
+            out.print("{\"state_flag\": 0}");
             System.out.println("LoginServlet: Cannot add token:\n" + fte.getMessage());
         } catch (NoSuchAlgorithmException ae) {
-            out.print("{\"state_flag\": \"0\"}");
+            out.print("{\"state_flag\": 0}");
             System.out.println("LoginServlet: Cannot get hash(digest):\n" + ae.getMessage());
 
         }finally {
