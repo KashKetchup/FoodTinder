@@ -13,6 +13,7 @@ import java.security.NoSuchAlgorithmException;
 
 public class FoodTinder {
 
+    private static final long OFFSET_MILLIS = 60 * 60 * 1000;
     private final DatabaseService m_dbService;
     private final ChallengePool m_challengePool;
 
@@ -158,7 +159,7 @@ base:      	for (Recipe breakfast : breakfasts) {
         String s_challenge, String c_challenge) 
         throws FTException, NoSuchAlgorithmException, UnsupportedEncodingException {
         try {
-            if (checkChallenge(s_challenge)) {
+            if (m_challengePool.checkChallenge(s_challenge)) {
 
                 String s_password = getPassByLogin(login) + c_challenge + s_challenge;
                         
@@ -186,11 +187,7 @@ base:      	for (Recipe breakfast : breakfasts) {
     }
 
     private void addToken(String token, String login, long currentTime) throws DBException {
-        //m_dbService.addToken(token, String login, currentTime);
-    }
-
-    private boolean checkChallenge(String challenge) {
-        return m_challengePool.checkChallenge(challenge);
+        //m_dbService.addToken(token, login, currentTime + OFFSET_MILLIS);
     }
 
     public boolean updateProfile(String token, Profile updateProfile) throws FTException {
@@ -229,6 +226,20 @@ base:      	for (Recipe breakfast : breakfasts) {
                 throw new TokenAccessException("Uncorrect token");
             }
             m_dbService.addFavoriteRecipe(login, recipeId);
+            return true;
+        } catch (DBException dbe) {
+            return false;
+        }
+    }
+
+    public boolean unlikeRecipe(String token, int recipeId) 
+    throws FTException, TokenAccessException {
+        try {
+            String login = m_dbService.checkToken(token);
+            if (login == null) {
+                throw new TokenAccessException("Uncorrect token");
+            }
+            m_dbService.removeFavoriteRecipe(login, recipeId);
             return true;
         } catch (DBException dbe) {
             return false;

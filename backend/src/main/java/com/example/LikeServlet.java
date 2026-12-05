@@ -5,7 +5,7 @@ import java.io.PrintWriter;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import dto.RecipeIdRequest;
+import dto.LikeRequest;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -26,14 +26,23 @@ public class LikeServlet extends FTServlet {
         PrintWriter out = resp.getWriter();
         try {
 
-            RecipeIdRequest likeRequest = objectMapper.readValue(req.getInputStream(), 
-            RecipeIdRequest.class);
+            LikeRequest likeRequest = objectMapper.readValue(req.getInputStream(), 
+            LikeRequest.class);
 
             String token = likeRequest.token();
             int recipeId = likeRequest.recipeId();
+            int operation = likeRequest.operation();
+
             if (recipeId >= 0) {
-            
-                boolean result = foodTinder.likeRecipe(token, recipeId);
+                boolean result = false;
+                if (operation == 0) {
+                    result = foodTinder.likeRecipe(token, recipeId);
+                } else if (operation == 1) {
+                    result = foodTinder.unlikeRecipe(token, recipeId);
+                } else {
+                    throw new IllegalArgumentException("Incorrect operation");
+                }
+                
                 if (result) {
                     out.print("{\"state_flag\": \"1\", \"access_flag\": \"1\", \"like_flag\": \"1\"}");
                 } else {
@@ -51,7 +60,7 @@ public class LikeServlet extends FTServlet {
             out.print("{\"state_flag\": \"0\"}");
             out.flush();
         } catch (IllegalArgumentException iae) {
-            System.out.println("\nLikeServlet: Incorrect recipe id:\n" 
+            System.out.println("\nLikeServlet: Incorrect recipe id or operation:\n" 
                 + iae.getMessage());
             out.print("{\"state_flag\": \"0\"}");
             out.flush();
