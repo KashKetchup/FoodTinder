@@ -23,17 +23,4 @@ public class ServletUtils {
                 recipe.calories(), recipe.proteins(),
                 recipe.fats(), recipe.carbs(), recipe.difficulty());
 	}
-	
-	public static String convertDietToJSON(Diet diet) {
-		return String.format(
-				"{\"id\": \"%d\"" + 
-			    ", \"description\": \"%s\"" +
-			    ", \"breakfast\": %s" +
-			    ", \"lunch\": %s" +
-			    ", \"dinner\": %s}",
-			    diet.dietId(), diet.description(),
-			    ServletUtils.convertRecipeToJSON(diet.breakfast()),
-			    ServletUtils.convertRecipeToJSON(diet.lunch()),
-			    ServletUtils.convertRecipeToJSON(diet.dinner()));
-	}
 }

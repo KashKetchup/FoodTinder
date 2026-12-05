@@ -5,7 +5,6 @@ export function Navigation() {
     const location = useLocation();
     const navigate = useNavigate();
 
-    // Универсальный обработчик навигации с проверкой текущего пути
     const handleNavClick = (path: string) => {
         if (location.pathname !== path) {
             navigate(path);
@@ -18,7 +17,7 @@ export function Navigation() {
           onClick={() => handleNavClick('/')}
         >
           <span className="nav-icon">🏠</span>
-          <span>Home</span>
+          <span>Главная</span>
         </button>
 
         <button 
@@ -26,15 +25,7 @@ export function Navigation() {
           onClick={() => handleNavClick('/recipes')}
         >
           <span className="nav-icon">🍕</span>
-          <span>Search</span>
-        </button>
-
-        <button 
-          className={`nav-btn ${location.pathname === '/diets' ? 'active' : ''}`} 
-          onClick={() => handleNavClick('/diets')}
-        >
-          <span className="nav-icon">🍽️</span>
-          <span>Search</span>
+          <span>Рецепты</span>
         </button>
 
         <button 
@@ -42,7 +33,15 @@ export function Navigation() {
           onClick={() => handleNavClick('/login')}
         >
           <span className="nav-icon">❤️</span>
-          <span>Favorites</span>
+          <span>Избранное</span>
+        </button>
+
+        <button 
+          className={`nav-btn ${location.pathname === '/diets' ? 'active' : ''}`} 
+          onClick={() => handleNavClick('/diets')}
+        >
+          <span className="nav-icon">🍽️</span>
+          <span>Рационы</span>
         </button>
 
         <button 
@@ -50,7 +49,7 @@ export function Navigation() {
           onClick={() => handleNavClick('/login')}
         >
           <span className="nav-icon">👤</span>
-          <span>Login</span>
+          <span>Профиль</span>
         </button>
       </nav>
     );

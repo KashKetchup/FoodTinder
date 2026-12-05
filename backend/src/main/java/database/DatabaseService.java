@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import javax.sql.rowset.CachedRowSet;
@@ -15,12 +14,15 @@ import javax.sql.rowset.RowSetFactory;
 import javax.sql.rowset.RowSetProvider;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.tuple.Pair;
 import org.apache.tomcat.jdbc.pool.DataSource;
 import org.apache.tomcat.jdbc.pool.PoolProperties;
 
 import tinderBack.Diet;
 import tinderBack.FoodTag;
 import tinderBack.Ingredient;
+import tinderBack.Period;
+import tinderBack.PeriodUpdate;
 import tinderBack.Recipe;
 
 import java.sql.Connection;
@@ -28,21 +30,13 @@ import java.sql.Connection;
 /**
  * Сервис работы с базой данных
  */
-public class DatabaseService {
-	private static final int BREAKFAST_TAG_ID = 1;
-	private static final int LUNCH_TAG_ID = 2;
-	private static final int DINNER_TAG_ID = 3;
-	
+public class DatabaseService {	
 	/**
 	 * Запрос получения рецепта
 	 */
 	private static final String QUERY_GET_RECIPE = 
 			"""
 			SELECT r.*
-				,SUM(i.calories * ri.amount) AS calories
-				,SUM(i.proteins * ri.amount) AS proteins
-				,SUM(i.fats * ri.amount) AS fats
-				,SUM(i.carbs * ri.amount) AS carbs
 			FROM recipes r 
 				INNER JOIN recipes_ingredients ri ON ri.recipe_id = r.id
 				INNER JOIN ingredients i ON i.id = ri.ingredient_id 
@@ -79,10 +73,6 @@ public class DatabaseService {
 	private static final String QUERY_GET_RECIPES_UNDER_CONDITIONS = 
 			"""
 			SELECT r.*
-				,SUM(i.calories * ri.amount) AS calories
-				,SUM(i.proteins * ri.amount) AS proteins
-				,SUM(i.fats * ri.amount) AS fats
-				,SUM(i.carbs * ri.amount) AS carbs
 			FROM recipes r 
 				INNER JOIN recipes_tags rt ON r.id = rt.recipe_id 
 				INNER JOIN recipes_ingredients ri ON r.id = ri.recipe_id 
@@ -115,64 +105,123 @@ public class DatabaseService {
 			FROM tags
 			ORDER BY name ASC;
 			""";
-	
+
 	/**
-	 * Запрос получения всех рационов
+	 * Запрос получения имён приёмов пищи
 	 */
-	private static final String QUERY_GET_ALL_DIETS = 
-			"""
-			SELECT *
-			FROM diets;
-			""";
-	
-	/**
-	 * Запрос получения рациона по идентификатору
-	 */
-	private static final String QUERY_GET_DIET = 
-			"""
-			SELECT *
-			FROM diets
-			WHERE id = ?;
+	private static final String QUERY_GET_MEALS_NAMES = """
+			SELECT meals_names
+			FROM users_meals_names
+			WHERE user_id = ?;
 			""";
 
 	/**
-	 * Запрос получения всех рецептов рациона
+	 * Запрос получения пользователя по токену
 	 */
-	private static final String QUERY_GET_DIET_RECIPES = 
-			"""
+	private static final String QUERY_GET_USER_BY_TOKEN = """
+			SELECT user_id
+			FROM tokens
+			WHERE token = ?
+				AND expiration_date > datetime('now');
+			""";
+
+	/**
+	 * Запрос получения избранных рецептов пользователя
+	 */
+	private static final String QUERY_GET_USER_FAVORITES = """
 			SELECT r.*
-				,SUM(i.calories * ri.amount) AS calories
-				,SUM(i.proteins * ri.amount) AS proteins
-				,SUM(i.fats * ri.amount) AS fats
-				,SUM(i.carbs * ri.amount) AS carbs
-				,dr.meal_number AS meal_number
 			FROM recipes r
-				INNER JOIN diets_recipes dr ON dr.recipe_id = r.id
-				INNER JOIN recipes_ingredients ri ON ri.recipe_id = r.id
-				INNER JOIN ingredients i ON i.id = ri.ingredient_id
-			GROUP BY dr.diet_id
-				,r.id
-			HAVING dr.diet_id = ?;
+				INNER JOIN favorites_users_recipes fur ON fur.recipe_id = r.id
+			WHERE fur.user_id = ?;
+			""";
+
+	/**
+	 * Запрос добавления рецепта в избранные пользователя
+	 */
+	private static final String QUERY_ADD_USER_FAVORITE = """
+			IF NOT EXISTS (
+				SELECT *
+				FROM favorites_users_recipes
+				WHERE user_id = ?
+					AND recipe_id = ?)
+			INSERT INTO favorites_users_recipes(user_id, recipe_id)
+			VALUES (?, ?);
 			""";
 	
 	/**
-	 * Запрос получения всех рецептов рациона за определённое время
+	 * Запрос удаления рецепта из избранных пользователя
 	 */
-	private static final String QUERY_GET_DIET_RECIPES_FOR_TIME = 
-			"""
-			SELECT r.*
-				,SUM(i.calories * ri.amount) AS calories
-				,SUM(i.proteins * ri.amount) AS proteins
-				,SUM(i.fats * ri.amount) AS fats
-				,SUM(i.carbs * ri.amount) AS carbs
-			FROM recipes r
-				INNER JOIN diets_recipes dr ON dr.recipe_id = r.id
-				INNER JOIN recipes_ingredients ri ON ri.recipe_id = r.id
-				INNER JOIN ingredients i ON i.id = ri.ingredient_id
-			GROUP BY dr.diet_id
-				,r.id
-			HAVING dr.diet_id = ?
-				AND dr.meal_number = ?;
+	private static final String QUERY_REMOVE_USER_FAVORITE = """
+			DELETE FROM favorites_users_recipes
+			WHERE user_id = ?
+				AND recipe_id = ?;
+			""";
+
+	/**
+	 * Запрос добавления рецепта в заглушённые пользователя
+	 */
+	private static final String QUERY_ADD_USER_TEMPERED = """
+			INSERT INTO tempered_users_recipes(user_id, recipe_id, tempered_datetime)
+			VALUES (?, ?, datetime('now'));
+			""";
+
+	/**
+	 * Запрос добавления пользователя
+	 */
+	private static final String QUERY_ADD_USER = """
+			IF NOT EXISTS (
+				SELECT * 
+				FROM users
+				WHERE login = ?
+			)
+			INSERT INTO users(login, pass_hash)
+			VALUES (?, ?);
+			""";
+
+	/**
+	 * Запрос получения идентификатора и хеша пароля пользователя
+	 */
+	private static final String QUERY_GET_USER_ID_PASS = """
+			SELECT id
+				,pass_hash
+			FROM users
+			WHERE login = ?;
+			""";
+
+	/**
+	 * Запрос добавления токена
+	 */
+	private static final String QUERY_ADD_TOKEN = """
+			INSERT INTO tokens(token, user_id, expiration_datetime)
+			VALUES (?, ?, datetime('now', '? seconds');
+			""";
+
+	/**
+	 * Запрос обновления имён приёмов пищи
+	 */
+	private static final String QUERY_UPDATE_MEALS_NAMES = """
+			IF (SELECT meals_names
+				FROM users_meals_names
+				WHERE user_id = ?) != ?
+			UPDATE users_meals_names
+			SET meals_names = ?
+			WHERE user_id = ?; 
+			""";
+
+	/**
+	 * Запрос вставки тегов в рацион пользователя
+	 */
+	private static final String QUERY_INSERT_DIET_RECIPES = """
+			INSERT INTO users_periods(user_id, period_number, day_number, meal_name, recipe_id)
+			VALUES %s;
+			""";
+	
+	/**
+	 * Запрос удаления тегов из рационов пользователя
+	 */
+	private static final String QUERY_DELETE_DIET_RECIPES = """
+			DELETE FROM users_periods
+			WHERE %s;
 			""";
 	
 	/**
@@ -263,6 +312,17 @@ public class DatabaseService {
 			+ QUERY_CREATE_RECIPES
 			+ QUERY_CREATE_RECIPES_TAGS
 			+ QUERY_CREATE_RECIPES_INGREDIENTS;
+
+	private static final String QUERY_GET_PERIODS = """
+			SELECT up.*
+				,r.*
+			FROM users_periods up
+				INNER JOIN recipes r ON r.id = up.recipe_id
+			WHERE up.user_id = ?
+			ORDER BY period_number
+				,day_number
+				,meal_name;
+			""";
 	
 	/**
 	 * Пул соединений с базой данных
@@ -308,21 +368,7 @@ public class DatabaseService {
 		CachedRowSet res = queryRecFromDB(recipeId);
 		try {
 			if (res.next()) {
-				return new Recipe(
-						res.getInt("id"),
-						res.getString("name"),
-						res.getString("description"),
-						res.getString("instructions"),
-						getIngredientsByRecipe(recipeId),
-						getTagsByRecipe(recipeId),
-						res.getString("image"),
-						res.getInt("cooking_time"),
-						res.getInt("rating"),
-						res.getDouble("calories"),
-						res.getDouble("proteins"),
-						res.getDouble("fats"),
-						res.getDouble("carbs"),
-						res.getInt("difficulty"));
+				return getRecipeFromResult(res);
 			}
 		} catch (SQLException e) {
 			throw new DBException("Error during data reading: " + e.getMessage());
@@ -342,7 +388,7 @@ public class DatabaseService {
 		try {
 			Set<Ingredient> ingredients = new HashSet<Ingredient>();
 			while (res.next()) {
-				ingredients.add(new Ingredient(res.getInt("id"), res.getString("name")));
+				ingredients.add(getIngredientFromResult(res));
 			}
 			return Set.copyOf(ingredients);
 		} catch (SQLException e) {
@@ -362,7 +408,7 @@ public class DatabaseService {
 		try {
 			Set<FoodTag> tags = new HashSet<FoodTag>();
 			while (res.next()) {
-				tags.add(new FoodTag(res.getInt("id"), res.getString("name")));
+				tags.add(getTagFromResult(res));
 			}
 			return Set.copyOf(tags);
 		} catch (SQLException e) {
@@ -391,22 +437,7 @@ public class DatabaseService {
 		try {
 			List<Recipe> recipes = new ArrayList<Recipe>();
 			while (res.next()) {
-				int recipeId = res.getInt("id");
-				recipes.add(new Recipe(
-						recipeId,
-						res.getString("name"),
-						res.getString("description"),
-						res.getString("instructions"),
-						getIngredientsByRecipe(recipeId),
-						getTagsByRecipe(recipeId),
-						res.getString("image"),
-						res.getInt("cooking_time"),
-						res.getInt("rating"),
-						res.getDouble("calories"),
-						res.getDouble("proteins"),
-						res.getDouble("fats"),
-						res.getDouble("carbs"),
-						res.getInt("difficulty")));
+				recipes.add(getRecipeFromResult(res));
 			}
 			return List.copyOf(recipes);
 		} catch (SQLException e) {
@@ -444,7 +475,7 @@ public class DatabaseService {
 		try {
 			List<Ingredient> tags = new ArrayList<Ingredient>();
 			while (res.next()) {
-				tags.add(new Ingredient(res.getInt("id"), res.getString("name")));
+				tags.add(getIngredientFromResult(res));
 			}
 			return List.copyOf(tags);
 		} catch (SQLException e) {
@@ -463,7 +494,7 @@ public class DatabaseService {
 		try {
 			List<FoodTag> tags = new ArrayList<FoodTag>();
 			while (res.next()) {
-				tags.add(new FoodTag(res.getInt("id"), res.getString("name")));
+				tags.add(getTagFromResult(res));
 			}
 			return List.copyOf(tags);
 		} catch (SQLException e) {
@@ -472,82 +503,200 @@ public class DatabaseService {
 	}
 	
 	/**
-	 * Получить рацион по идентификатору
-	 * @param dietId идентификатор рецепта
-	 * @return экземпляр Diet, если рецепт есть, иначе null
-	 * @throws DBException если произошла ошибка при работе с базой данных
-	 * @see Diet
+	 * Получить список названий приёмов пищи для пользователя
+	 * @param userId
+	 * @return
+	 * @throws DBException
 	 */
-	public Diet getDiet(int dietId) throws DBException {
-		CachedRowSet res = queryDietFromDB(dietId);
+	public List<String> getUserMealsNames(int userId) throws DBException {
+		CachedRowSet res = queryMealsNamesFromDB(userId);
 		try {
 			if (res.next()) {
-				return new Diet(res.getInt("id"),
-						res.getString("description"),
-						getRecipe(res.getInt("breakfast")),
-						getRecipe(res.getInt("lunch")),
-						getRecipe(res.getInt("dinner")));
+				return List.of(res.getString("meals_names").split(","));
 			}
+			return List.of();
 		} catch (SQLException e) {
 			throw new DBException("Error during data reading: " + e.getMessage());
 		}
-		return null;
 	}
 
-	public List<Recipe> getBreakfasts(int count,
-			Set<Integer> tagsIdsInclude, Set<Integer> tagsIdsExclude,
-			Set<Integer> ingredientsIdsInclude, Set<Integer> ingredientsIdsExclude) throws DBException {
-		Set<Integer> tagsIdsIncludeMod = new HashSet<Integer>(tagsIdsInclude);
-		tagsIdsIncludeMod.add(BREAKFAST_TAG_ID);
-		return getRecipesByTags(count, tagsIdsIncludeMod, 
-				tagsIdsExclude, ingredientsIdsInclude, ingredientsIdsExclude);
-	}
-	
-	public List<Recipe> getLunches(int count,
-			Set<Integer> tagsIdsInclude, Set<Integer> tagsIdsExclude,
-			Set<Integer> ingredientsIdsInclude, Set<Integer> ingredientsIdsExclude) throws DBException {
-		Set<Integer> tagsIdsIncludeMod = new HashSet<Integer>(tagsIdsInclude);
-		tagsIdsIncludeMod.add(LUNCH_TAG_ID);
-		return getRecipesByTags(count, tagsIdsIncludeMod, 
-				tagsIdsExclude, ingredientsIdsInclude, ingredientsIdsExclude);
-	}
-	
-	public List<Recipe> getDinners(int count,
-			Set<Integer> tagsIdsInclude, Set<Integer> tagsIdsExclude,
-			Set<Integer> ingredientsIdsInclude, Set<Integer> ingredientsIdsExclude) throws DBException {
-		Set<Integer> tagsIdsIncludeMod = new HashSet<Integer>(tagsIdsInclude);
-		tagsIdsIncludeMod.add(DINNER_TAG_ID);
-		return getRecipesByTags(count, tagsIdsIncludeMod, 
-				tagsIdsExclude, ingredientsIdsInclude, ingredientsIdsExclude);
+	/**
+	 * Получить рационы пользователя
+	 * @param userId
+	 * @return
+	 * @throws DBException 
+	 */
+	public List<Period> getUserPeriods(int userId) throws DBException {
+		CachedRowSet res = queryPeriodsFromDB(userId);
+		try {
+			List<Period> periods = new ArrayList<Period>();
+			periods.add(new Period("day", "1 день", new Diet[1]));
+			periods.add(new Period("three", "3 дня", new Diet[3]));
+			periods.add(new Period("week", "7 дней", new Diet[7]));
+			Diet curDiet;
+			List<Recipe> curRecipes;
+			while (res.next()) {
+				int period = res.getInt("period_number");
+				int day = res.getInt("day_number");
+				String mealName = res.getString("meal_name");
+				curDiet = periods.get(period).dayDiets()[day];
+				if (curDiet == null) {
+					curDiet = new Diet(new HashMap<String, List<Recipe>>());
+					periods.get(period).dayDiets()[day] = curDiet;
+				}
+				curRecipes = curDiet.dayDiet().get(mealName);
+				if (curRecipes == null) {
+					curRecipes = new ArrayList<Recipe>();
+					curDiet.dayDiet().put(mealName, curRecipes);
+				}
+				curRecipes.add(getRecipeFromResult(res));
+			}
+			return List.copyOf(periods);
+		} catch (SQLException e) {
+			throw new DBException("Error during data reading: " + e.getMessage());
+		}
 	}
 	
 	/**
-	 * Получить список всех рационов
-	 * @return неизменяемый список экземпляров Diet, никогда не возвращает null
-	 * @throws DBException если произошла ошибка при работе с базой данных
-	 * @see Diet
+	 * Изменить рационы пользователя
+	 * @param userId
+	 * @param mealsNames
+	 * @param deleteRecipes
+	 * @param insertRecipes
+	 * @throws DBException
 	 */
-	public List<Diet> getDietsByTags(int count, int offset,
-			Set<Integer> tagsIdsInclude, Set<Integer> tagsIdsExclude,
-			Set<Integer> ingredientsIdsInclude, Set<Integer> ingredientsIdsExclude) throws DBException {
-		CachedRowSet res = queryDietsFromDBUndConds(count, offset, tagsIdsInclude,
-				tagsIdsExclude, ingredientsIdsInclude, ingredientsIdsExclude);
+	public void setUserPeriods(int userId, List<String> mealsNames,
+			List<PeriodUpdate> deleteRecipes, 
+			List<PeriodUpdate> insertRecipes) throws DBException {
+		queryUpdateMealsNamesInDB(userId, mealsNames);
+		if (deleteRecipes.size() > 0) {
+			queryDeleteDietRecipesFromDB(userId, deleteRecipes);
+		}
+		if (insertRecipes.size() > 0) {
+			queryInsertDietRecipesToDB(userId, insertRecipes);
+		}
+	}
+
+	/**
+	 * Проверяет токен и возвращает по нему идентификатор пользователя или 0
+	 * @param token
+	 * @return
+	 * @throws DBException
+	 */
+	public int checkToken(String token) throws DBException {
+		CachedRowSet res = queryCheckTokenFromDB(token);
 		try {
-			List<Diet> tags = new ArrayList<Diet>();
-			while (res.next()) {
-				int dietId = res.getInt("id");
-				tags.add(new Diet(dietId, 
-						res.getString("description"),
-						getRecipe(res.getInt("breakfast")),
-						getRecipe(res.getInt("lunch")),
-						getRecipe(res.getInt("dinner"))));
+			if (res.next()) {
+				return res.getInt("user_id");
 			}
-			return List.copyOf(tags);
+			return 0;
+		} catch (SQLException e) {
+			throw new DBException("Error during data reading: " + e.getMessage());
+		}
+	}
+	
+	/**
+	 * Добавить токен пользователя
+	 * @param token
+	 * @param userId
+	 * @param livingTime
+	 * @throws DBException
+	 */
+	public void addToken(String token, int userId, int livingTimeSeconds) throws DBException {
+		queryAddTokenToDB(token, userId, livingTimeSeconds);
+	}
+
+//	/**
+//	 * По логину возвращает профиль пользователя
+//	 */
+//	public Profile getProfile(int userId) throws DBException {
+//		
+//	}
+
+//	/**
+//	 * По логину обновляет запись профиля в бд, по тз в newProfile - все поля заполнены, обновлёнными или старыми данными соответственно
+//	 */
+//	public void updateProfile(int userId, Profile newProfile) throws DBException {
+//	
+//	}
+
+	/**
+	 * Добавляем пользователя, тут могу кидать пустой профиль, но в тз это явно не указано
+	 * @param login
+	 * @param passwordHash
+	 * @throws DBException
+	 */
+	public boolean addUser(String login, String passwordHash) throws DBException {
+		return queryAddUserToDB(login, passwordHash);
+	}
+	
+	/**
+	 * Получить идентификатор пользователя и пароль по логину
+	 * @param login
+	 * @return
+	 * @throws DBException
+	 */
+	public Pair<Integer, String> getIdPassByLogin(String login) throws DBException {
+		CachedRowSet res = queryIdPassFromDB(login);
+		try {
+			while (res.next()) {
+				return Pair.of(res.getInt("id"), res.getString("pass_hash"));
+			}
+			return null;
 		} catch (SQLException e) {
 			throw new DBException("Error during data reading: " + e.getMessage());
 		}
 	}
 
+	/**
+	 * По логину пользователя возвращает все рецепты из избранных
+	 * @param userId
+	 * @return
+	 * @throws DBException
+	 */
+	public List<Recipe> getFavorites(int userId) throws DBException {
+		CachedRowSet res = queryFavoritesFromDB(userId);
+		try {
+			List<Recipe> favRecipes = new ArrayList<Recipe>();
+			while (res.next()) {
+				favRecipes.add(getRecipeFromResult(res));
+			}
+			return List.copyOf(favRecipes);
+		} catch (SQLException e) {
+			throw new DBException("Error during data reading: " + e.getMessage());
+		}
+	}
+
+	/**
+	 * Добавляем в избранное
+	 * @param userId
+	 * @param recipeId
+	 * @throws DBException
+	 */
+	public void addFavorite(int userId, int recipeId) throws DBException {
+		queryAddFavoriteToDB(userId, recipeId);
+	}
+
+	/**
+	 * Удаляем из избранного
+	 * @param userId
+	 * @param recipeId
+	 * @throws DBException
+	 */
+	public void removeFavorite(int userId, int recipeId) throws DBException {
+		queryRemoveFavoriteFromDB(userId, recipeId);
+	}
+
+	/**
+	 * добавляем Рецепт в "заглушенные"
+	 * @param userId
+	 * @param recipeId
+	 * @throws DBException 
+	 */
+	public void addTempered(int userId, int recipeId) throws DBException {
+		queryAddTemperedToDB(userId, recipeId);
+	}
+	
 	/**
 	 * Очистить базу данных
 	 * @throws DBException если произошла ошибка при сбросе
@@ -566,6 +715,36 @@ public class DatabaseService {
 		} catch (SQLException e) {
 			throw new DBException("Couldn't reset database: " + e.getMessage());
 		}
+	}
+	
+	private Recipe getRecipeFromResult(CachedRowSet res) throws SQLException, DBException {
+		int recipeId = res.getInt("id");
+		return new Recipe(
+				recipeId,
+				res.getString("name"),
+				res.getString("description"),
+				res.getString("instructions"),
+				getIngredientsByRecipe(recipeId),
+				getTagsByRecipe(recipeId),
+				res.getString("image"),
+				res.getInt("cooking_time"),
+				res.getInt("rating"),
+				res.getDouble("calories"),
+				res.getDouble("proteins"),
+				res.getDouble("fats"),
+				res.getDouble("carbs"),
+				res.getInt("difficulty"));
+	}
+	
+	private Ingredient getIngredientFromResult(CachedRowSet res) throws SQLException, DBException {
+		return new Ingredient(res.getInt("id"),
+				res.getString("name"),
+				res.getString("measure"));
+	}
+	
+	private FoodTag getTagFromResult(CachedRowSet res) throws SQLException, DBException {
+		return new FoodTag(res.getInt("id"),
+				res.getString("name"));
 	}
 	
 	/**
@@ -690,16 +869,109 @@ public class DatabaseService {
 	}
 	
 	/**
-	 * 
-	 * @param dietId
-	 * @throws DBException
-	 * @return 
+	 * Получить названия приёмов пищи для пользователя из базы данных
 	 */
-	private CachedRowSet queryDietFromDB(int dietId) throws DBException {
+	private CachedRowSet queryMealsNamesFromDB(int userId) throws DBException {
 		try (Connection conn = m_dataSource.getConnection();
-				PreparedStatement stmt = conn.prepareStatement(QUERY_GET_DIET)) {
-			stmt.setInt(1, dietId);
+				PreparedStatement stmt = conn.prepareStatement(QUERY_GET_MEALS_NAMES)) {
 			CachedRowSet res = m_factory.createCachedRowSet();
+			stmt.setInt(1, userId);
+			res.populate(stmt.executeQuery());
+			return res;
+		} catch (SQLException e) {
+			throw new DBException("Couldn't get recipe: " + e.getMessage());
+		}
+	}
+
+	/**
+	 * Получить рационы пользователя
+	 */
+	private CachedRowSet queryPeriodsFromDB(int userId) throws DBException {
+		try (Connection conn = m_dataSource.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(QUERY_GET_PERIODS)) {
+			CachedRowSet res = m_factory.createCachedRowSet();
+			stmt.setInt(1, userId);
+			res.populate(stmt.executeQuery());
+			return res;
+		} catch (SQLException e) {
+			throw new DBException("Couldn't get recipe: " + e.getMessage());
+		}
+	}
+
+	/**
+	 * Обновить названия приёмов пищи пользователя
+	 */
+	private void queryUpdateMealsNamesInDB(int userId, List<String> mealsNames) throws DBException {
+		try (Connection conn = m_dataSource.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(QUERY_UPDATE_MEALS_NAMES)) {
+			String newMealsNames = StringUtils.join(mealsNames, ',');
+			stmt.setInt(1, userId);
+			stmt.setString(2, newMealsNames);
+			stmt.setString(3, newMealsNames);
+			stmt.setInt(4, userId);
+			stmt.executeUpdate();
+		} catch (SQLException e) {
+			throw new DBException("Couldn't get recipe: " + e.getMessage());
+		}
+	}
+
+	/**
+	 * Удалить рецепты из рационов пользователя
+	 */
+	private void queryDeleteDietRecipesFromDB(int userId, List<PeriodUpdate> deleteRecipes) throws DBException {
+		try (Connection conn = m_dataSource.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(
+						QUERY_DELETE_DIET_RECIPES.formatted(StringUtils.repeat(
+								"""
+								(user_id = ?
+								AND period_number = ? 
+								AND day_number = ? 
+								AND meal_name = ? 
+								AND recipe_id = ?)
+								""", " OR ", deleteRecipes.size())))) {
+			int index = 0;
+			for (PeriodUpdate pUpdate : deleteRecipes) {
+				stmt.setInt(index++, userId);
+				stmt.setInt(index++, pUpdate.period());
+				stmt.setInt(index++, pUpdate.day());
+				stmt.setString(index++, pUpdate.mealName());
+				stmt.setInt(index++, pUpdate.recipeId());
+			}
+			stmt.executeUpdate();
+		} catch (SQLException e) {
+			throw new DBException("Couldn't get recipe: " + e.getMessage());
+		}
+	}
+	
+	/**
+	 * Вставить рецепты в рационы пользователя
+	 */
+	private void queryInsertDietRecipesToDB(int userId, List<PeriodUpdate> insertRecipes) throws DBException {
+		try (Connection conn = m_dataSource.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(QUERY_INSERT_DIET_RECIPES.formatted(
+						StringUtils.repeat("(?, ?, ?, ?, ?)", ",", insertRecipes.size())))) {
+			int index = 0;
+			for (PeriodUpdate pUpdate : insertRecipes) {
+				stmt.setInt(index++, userId);
+				stmt.setInt(index++, pUpdate.period());
+				stmt.setInt(index++, pUpdate.day());
+				stmt.setString(index++, pUpdate.mealName());
+				stmt.setInt(index++, pUpdate.recipeId());
+			}
+			stmt.executeUpdate();
+		} catch (SQLException e) {
+			throw new DBException("Couldn't get recipe: " + e.getMessage());
+		}
+	}
+	
+	/**
+	 * Получить идентификатор пользователя по токену из базы данных
+	 */
+	private CachedRowSet queryCheckTokenFromDB(String token) throws DBException {
+		try (Connection conn = m_dataSource.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(QUERY_GET_USER_BY_TOKEN)) {
+			CachedRowSet res = m_factory.createCachedRowSet();
+			stmt.setString(1, token);
 			res.populate(stmt.executeQuery());
 			return res;
 		} catch (SQLException e) {
@@ -708,16 +980,43 @@ public class DatabaseService {
 	}
 	
 	/**
-	 * 
-	 * @return
-	 * @throws DBException 
+	 * Добавить токен пользователя в базу данных
 	 */
-	private CachedRowSet queryDietsFromDBUndConds(int count, int offset,
-			Set<Integer> tagsIdsInclude, Set<Integer> tagsIdsExclude,
-			Set<Integer> ingredientsIdsInclude, Set<Integer> ingredientsIdsExclude) throws DBException {
+	private void queryAddTokenToDB(String token, int userId, int livingTimeSeconds) throws DBException {
 		try (Connection conn = m_dataSource.getConnection();
-				PreparedStatement stmt = conn.prepareStatement(QUERY_GET_ALL_DIETS)) {
+				PreparedStatement stmt = conn.prepareStatement(QUERY_ADD_TOKEN)) {
+			stmt.setString(1, token);
+			stmt.setInt(2, userId);
+			stmt.setInt(3, livingTimeSeconds);
+			stmt.executeUpdate();
+		} catch (SQLException e) {
+			throw new DBException("Couldn't get recipe: " + e.getMessage());
+		}
+	}
+	
+	/**
+	 * Попытаться добавить нового пользователя и вернуть успешность добавления
+	 */
+	private boolean queryAddUserToDB(String login, String passwordHash) throws DBException {
+		try (Connection conn = m_dataSource.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(QUERY_ADD_USER)) {
+			stmt.setString(1, login);
+			stmt.setString(2, login);
+			stmt.setString(3, passwordHash);
+			return stmt.executeUpdate() != 0;
+		} catch (SQLException e) {
+			throw new DBException("Couldn't get recipe: " + e.getMessage());
+		}
+	}
+
+	/**
+	 * Получить идентификатор и хеш пароля пользователя
+	 */
+	private CachedRowSet queryIdPassFromDB(String login) throws DBException {
+		try (Connection conn = m_dataSource.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(QUERY_GET_USER_ID_PASS)) {
 			CachedRowSet res = m_factory.createCachedRowSet();
+			stmt.setString(1, login);
 			res.populate(stmt.executeQuery());
 			return res;
 		} catch (SQLException e) {
@@ -726,17 +1025,59 @@ public class DatabaseService {
 	}
 	
 	/**
-	 * 
-	 * @throws DBException
-	 * @return 
+	 * Получить избранные рецепты пользователя из базы данных
 	 */
-	private CachedRowSet queryDietRecipesFromDB(int dietId) throws DBException {
+	private CachedRowSet queryFavoritesFromDB(int userId) throws DBException {
 		try (Connection conn = m_dataSource.getConnection();
-				PreparedStatement stmt = conn.prepareStatement(QUERY_GET_DIET_RECIPES)) {
-			stmt.setInt(1, dietId);
+				PreparedStatement stmt = conn.prepareStatement(QUERY_GET_USER_FAVORITES)) {
 			CachedRowSet res = m_factory.createCachedRowSet();
+			stmt.setInt(1, userId);
 			res.populate(stmt.executeQuery());
 			return res;
+		} catch (SQLException e) {
+			throw new DBException("Couldn't get recipe: " + e.getMessage());
+		}
+	}
+
+	/**
+	 * Добавить рецепт в избранные для пользователя в базу данных
+	 */
+	private void queryAddFavoriteToDB(int userId, int recipeId) throws DBException {
+		try (Connection conn = m_dataSource.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(QUERY_ADD_USER_FAVORITE)) {
+			stmt.setInt(1, userId);
+			stmt.setInt(2, recipeId);
+			stmt.setInt(3, userId);
+			stmt.setInt(4, recipeId);
+			stmt.executeUpdate();
+		} catch (SQLException e) {
+			throw new DBException("Couldn't get recipe: " + e.getMessage());
+		}
+	}
+	
+	/**
+	 * Удалить рецепт из избранных для пользователя из базы данных
+	 */
+	private void queryRemoveFavoriteFromDB(int userId, int recipeId) throws DBException {
+		try (Connection conn = m_dataSource.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(QUERY_REMOVE_USER_FAVORITE)) {
+			stmt.setInt(1, userId);
+			stmt.setInt(2, recipeId);
+			stmt.executeUpdate();
+		} catch (SQLException e) {
+			throw new DBException("Couldn't get recipe: " + e.getMessage());
+		}
+	}
+	
+	/**
+	 * Добавить рецепт в заглушённые для пользователя в базу данных
+	 */
+	private void queryAddTemperedToDB(int userId, int recipeId) throws DBException {
+		try (Connection conn = m_dataSource.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(QUERY_ADD_USER_TEMPERED)) {
+			stmt.setInt(1, userId);
+			stmt.setInt(2, recipeId);
+			stmt.executeUpdate();
 		} catch (SQLException e) {
 			throw new DBException("Couldn't get recipe: " + e.getMessage());
 		}

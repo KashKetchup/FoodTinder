@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import type { RecipeShort } from '../types/Recipe.tsx';
+import type { RecipeShort } from '../types/Types.tsx';
 import { Navigation } from '../components/Navigation.tsx';
 import './RecipesScreen.css';
 import './SearchScreen.css';
@@ -59,7 +59,6 @@ export default function RecipesScreen() {
 
   if (filterOpen) {
       return <Filters 
-        forDiets={false}
         onApply={() => {
             setFilterOpen(false);
             loadData();
@@ -89,7 +88,7 @@ export default function RecipesScreen() {
             onClick={() => handleRecipePress(recipe)}
           >
             <img
-              src={recipe.image_url}
+              src={recipe.imageUrl}
               alt={recipe.title}
               className="recipe-image"
             />

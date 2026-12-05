@@ -1,26 +1,36 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import type { Diet } from '../types/Diet.tsx';
+import type { Period, Recipe } from '../types/Types.tsx';
 import { Navigation } from '../components/Navigation.tsx';
 import './DietsScreen.css';
 import './SearchScreen.css';
-import { Filters } from '../components/Filters.tsx';
+import { AddDietRecipePopup } from '../components/AddDietRecipePopup.tsx';
 
-export default function RecipesScreen() {
-  const navigate = useNavigate();
+export default function DietsScreen() {
+  const [meals, setMeals] = useState<string[]>(["Завтрак", "Обед", "Ужин"]);
+  const [favRecipes, setFavRecipes] = useState<Recipe[]>([]);
+  const [periods, setPeriods] = useState<Period[]>([
+    {id: "day", title: "1 день", diets: {dayDiets: [{}]}},
+    {id: "three", title: "3 дня", diets: {dayDiets: [{}, {}, {}]}},
+    {id: "week", title: "7 дней", diets: {dayDiets: [{}, {}, {}, {}, {}, {}, {}]}},]);
+  const [activePeriod, setActivePeriod] = useState<number>(0);
+  const [openAdd, setOpenAdd] = useState(false);
+  const [addIndex, setAddIndex] = useState(0);
+  const [loading, setLoading] = useState(true);
 
-  const [diet, setDiet] = useState<Diet | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [filterOpen, setFilterOpen] = useState(true);
-  
-  const [searchParams, setSearchParams] = useSearchParams();
+  const fetchRecipes = async () => {
+    return fetch("/backend/favorites")
+        .then((response) => {
+          setLoading(false);
+          return response.json();
+        })
+        .catch((error) => {
+          console.error('Ошибка загрузки рецептов:', error);
+          setLoading(false);
+        });
+  };
 
-  const fetchDiet = async () => {
-    return fetch(`/backend/diets?in_ingr=${searchParams.get("include_ingredients") || ""}` +
-                                  `&ex_ingr=${searchParams.get("exclude_ingredients") || ""}` + 
-                                  `&in_tag=${searchParams.get("include_tags") || ""}` + 
-                                  `&ex_tag=${searchParams.get("exclude_tags") || "" }` +
-                                  `&days_count=${searchParams.get("days_count") || "1"}`)
+  const fetchPeriods = async () => {
+    return fetch("/backend/diets")
         .then((response) => {
           setLoading(false);
           return response.json();
@@ -33,12 +43,81 @@ export default function RecipesScreen() {
 
   const loadData = async () => {
     try {
-      const data = await fetchDiet();
-      setDiet(data);
+      const dataRecipes = await fetchRecipes();
+      const dataPeriods = await fetchPeriods();
+      setFavRecipes(dataRecipes);
+      setPeriods(dataPeriods);
     } catch (error) {
-      console.error('Ошибка загрузки рецептов:', error);
+      console.error('Ошибка загрузки избранных рецептов:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const addRecipe = (recipeAdd: Recipe | null, chosenMeal: string | null) => {
+    if (recipeAdd !== null && chosenMeal !== null && chosenMeal.length !== 0) {
+      if (!meals.includes(chosenMeal)) {
+        setMeals((oldMealsNames) => {
+          return [...oldMealsNames, chosenMeal];
+        });
+      }
+      setPeriods((oldPeriods) => oldPeriods.map((period, periodIndex) => {
+        if (periodIndex !== activePeriod) {
+          return period;
+        }
+        return {
+          ...period,
+          diets: {
+            ...period.diets,
+            dayDiets: period.diets.dayDiets.map((dayDiet, dayDietIndex) => {
+              if (dayDietIndex !== addIndex) {
+                return dayDiet;
+              }
+              const newRecipes = Object.hasOwn(dayDiet, chosenMeal) ? 
+                [...dayDiet[chosenMeal], recipeAdd] : [recipeAdd];
+              return {
+                ...dayDiet,
+                [chosenMeal]: newRecipes,
+              };
+            }),
+          }
+        };
+      }));
+    }
+    setOpenAdd(false);
+  };
+
+  const removeRecipe = (recipeRemove: Recipe, chosenMeal: string, removeIndex: number) => {
+    if (Object.hasOwn(periods[activePeriod].diets.dayDiets[removeIndex], chosenMeal)) {
+      setPeriods((oldPeriods) => oldPeriods.map((period, periodIndex) => {
+        if (periodIndex !== activePeriod) {
+          return period;
+        }
+        return {
+          ...period,
+          diets: {
+            ...period.diets,
+            dayDiets: period.diets.dayDiets.map((dayDiet, dayDietIndex) => {
+              if (dayDietIndex !== removeIndex) {
+                return dayDiet;
+              }
+              const newRecipes = dayDiet[chosenMeal].filter((recipe) => recipe !== recipeRemove);
+              if (newRecipes.length === 0) {
+                const {[chosenMeal]: _, ...newDiet} = dayDiet;
+                return newDiet;
+              }
+              return {
+                ...dayDiet,
+                [chosenMeal]: newRecipes,
+              };
+            }),
+          }
+        };
+      }));
     }
   };
 
@@ -50,62 +129,59 @@ export default function RecipesScreen() {
     );
   }
 
-  if (filterOpen) {
-      return <Filters
-        forDiets={true}
-        onApply={() => {
-            setFilterOpen(false);
-            loadData();
-        }}/>;
-  }
-
   return (
     <div className="container">
-      {/* Заголовок по центру */}
+      {openAdd && (
+        <AddDietRecipePopup
+          mealsNames={meals}
+          recipes={favRecipes} 
+          onApply={addRecipe}/>
+      )}
       <header className="header">
-        <h1 className="header-title">Меню</h1>
+        <h1 className="header-title">Рационы</h1>
       </header>
-      <button className="btn-filter" onClick={() => setFilterOpen(true)}>
-        Фильтры
-      </button>
-
-      {/* Список рецептов */}
-      <main className="recipe-list">
-        {diet === null ? (
-          <p>
-            Нет меню, удовлетворяющих фильтрам
-          </p>
-        ) : (
-          <div>
-            <img
-              src={diet.breakfast.image_url}
-              alt={diet.breakfast.title}
-              className="recipe-image"
-            />
-            <div className="recipe-info">
-              <h2 className="recipe-title">{diet.breakfast.title}</h2>
-              <p className="recipe-description">{diet.breakfast.description}</p>
-            </div>
-            <img
-              src={diet.lunch.image_url}
-              alt={diet.lunch.title}
-              className="recipe-image"
-            />
-            <div className="recipe-info">
-              <h2 className="recipe-title">{diet.lunch.title}</h2>
-              <p className="recipe-description">{diet.lunch.description}</p>
-            </div>
-            <img
-              src={diet.dinner.image_url}
-              alt={diet.dinner.title}
-              className="recipe-image"
-            />
-            <div className="recipe-info">
-              <h2 className="recipe-title">{diet.dinner.title}</h2>
-              <p className="recipe-description">{diet.dinner.description}</p>
-            </div>
-          </div>
-        )}
+      <main>
+        <fieldset>
+          {periods.map((period, index) => (
+            <label key={period.id}>
+              <input
+                type="radio"
+                name="period"
+                id={period.id}
+                checked={index === activePeriod} 
+                onChange={() => setActivePeriod(index)}/>
+              {period.title}
+            </label>
+          ))}
+        </fieldset>
+        {periods[activePeriod].diets.dayDiets.map((dayDiet, index) => (
+          <section key={index}>
+            <h2>День {index + 1}</h2>
+            {meals.map((meal) => (Object.hasOwn(dayDiet, meal) && (
+              <div key={meal}>
+                <p>{meal}</p>
+                {dayDiet[meal].map((recipe) => (
+                  <div key={recipe.id}>
+                    <p>{recipe.title}</p>
+                    <button
+                      onClick={() => removeRecipe(recipe, meal, index)}>x</button>
+                  </div>           
+                ))}
+              </div>
+            )))}
+            <button
+              id='add-recipe'
+              onClick={() => {
+                setAddIndex(index);
+                setOpenAdd(true);
+              }}>
+              [+]
+            </button>
+          </section>
+        ))}
+        <button>
+          Список покупок
+        </button>
       </main>
       <Navigation />
     </div>

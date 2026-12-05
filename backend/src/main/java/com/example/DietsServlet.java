@@ -2,6 +2,7 @@ package com.example;
 
 import tinderBack.Diet;
 import tinderBack.FTException;
+import tinderBack.Recipe;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -39,13 +40,12 @@ public class DietsServlet extends FTServlet{
         PrintWriter out = resp.getWriter();
 
         try {
-            int daysCount = Integer.parseInt(req.getParameter("days_count"));
             Set<Integer> includeIngredient = parseNumbers(req.getParameter("in_ingr"));
             Set<Integer> includeTag = parseNumbers(req.getParameter("in_tag"));
             Set<Integer> excludeIngredient = parseNumbers(req.getParameter("ex_ingr"));
             Set<Integer> excludeTag = parseNumbers(req.getParameter("ex_tag"));
 
-            List<Diet> diets = foodTinder.findRecomendDiets(daysCount, 
+            List<Recipe> diets = foodTinder.findRecomendRecipes( 
             		includeTag, excludeTag, includeIngredient, excludeIngredient);
             /*
              * Преобразование рационов в массив объектов JSON
@@ -53,7 +53,7 @@ public class DietsServlet extends FTServlet{
              * str формируется из recipes с помощью Stream API с разделителями ", "
              */
             out.print(StringUtils.join('[',
-            		diets.stream().map(diet -> ServletUtils.convertDietToJSON(diet))
+            		diets.stream().map(diet -> ServletUtils.convertRecipeToJSON(diet))
             		.collect(Collectors.joining(", ")), ']'));
             out.flush();
         } catch (FTException e) {
