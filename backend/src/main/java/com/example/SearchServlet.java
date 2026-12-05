@@ -37,30 +37,32 @@ public class SearchServlet extends FTServlet {
 
             String strTagList = "\"tags\": " + StringUtils.join('[', 
 				tags.stream().map(tag -> String.format(
-                    "{\"id\": \"%d\"" + 
+                    "{\"id\": %d" + 
                     ", \"title\": \"%s\"}",
                     tag.id(), tag.name()))
 				.collect(Collectors.joining(", ")), ']');
 
             String strIngrList = "\"ingredients\": " + StringUtils.join('[', 
 				ingr.stream().map(ingredient -> String.format(
-                    "{\"id\": \"%d\"" + 
+                    "{\"id\": %d" + 
                     ", \"title\": \"%s\"}",
                     ingredient.id(), ingredient.name()))
 				.collect(Collectors.joining(", ")), ']');
 
-            out.print("{\"state_flag\": \"1\"," + strTagList + ", " + strIngrList + "}");
+            out.print("{\"state_flag\": 1," + strTagList + ", " + strIngrList + "}");
             out.flush();
             
 
         } catch (FTException e) {
-            System.out.println("\nError while accessing to FoodTinder:\n" + e.getMessage());
-            out.print("{\"state_flag\": \"0\"}");
+            System.out.println("\nSearchServlet: Error while accessing to FoodTinder:\n" + e.getMessage());
+            out.print("{\"state_flag\": 0}");
             out.flush();
         } catch (NumberFormatException nfe) {
-            System.out.println("\nUnable to determine ID:\n" + nfe.getMessage());
-            out.print("{\"state_flag\": \"0\"}");
+            System.out.println("\nSearchServlet: Unable to determine ID:\n" + nfe.getMessage());
+            out.print("{\"state_flag\": 0}");
             out.flush();
+        } finally {
+            out.close();
         }
         
         

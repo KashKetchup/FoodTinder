@@ -32,21 +32,21 @@ public class RecipePageServlet extends FTServlet{
             Recipe recipe = foodTinder.getRecipe(id);
             String jsonOut;
             if (recipe == null) {
-            	jsonOut = "{}";
+            	jsonOut = "{\"state_flag\": 1}";
             } else {
             	jsonOut = String.format(
-	                "{\"id\": \"%d\"" + 
+	                "{\"id\": %d" + 
 	                ", \"title\": \"%s\"" + 
 	                ", \"description\": \"%s\"" + 
 	                ", \"instruction\": \"%s\"" +
 	                ", \"image_url\": \"%s\"" +
-	                ", \"cookingTime\": \"%d\"" +
-	                ", \"rate\": \"%d\"" +
-                    ", \"calories\": \"%f\"" +
-                    ", \"proteins\": \"%f\"" +
-                    ", \"fats\": \"%f\"" +
-                    ", \"carbs\": \"%f\"" +
-	                ", \"difficulty\": \"%d\"" +
+	                ", \"cookingTime\": %d" +
+	                ", \"rate\": %d" +
+                    ", \"calories\": %f" +
+                    ", \"proteins\": %f" +
+                    ", \"fats\": %f" +
+                    ", \"carbs\": %f" +
+	                ", \"difficulty\": %d" +
                     ", \"instruction\": \"%s\"}",
 	                recipe.recipeId(), recipe.name(), recipe.description(),
 	                recipe.instruction(), recipe.imagePath(),
@@ -59,13 +59,17 @@ public class RecipePageServlet extends FTServlet{
             out.flush();
 
         } catch (FTException e) {
-            System.out.println("\nError while accessing to FoodTinder:\n" + e.getMessage());
-            out.print("{\"state_flag\": \"0\"}");
+            System.out.println("\nRecipePageServlet: Error while accessing to FoodTinder:\n" 
+                + e.getMessage());
+            out.print("{\"state_flag\": 0}");
             out.flush();
         } catch (NumberFormatException nfe) {
-            System.out.println("\nUnable to determine ID:\n" + nfe.getMessage());
-            out.print("{\"state_flag\": \"0\"}");
+            System.out.println("\nRecipePageServlet: Unable to determine ID:\n" 
+                + nfe.getMessage());
+            out.print("{\"state_flag\": 0}");
             out.flush();
+        } finally {
+            out.close();
         }
         
         

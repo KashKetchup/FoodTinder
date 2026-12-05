@@ -23,6 +23,7 @@ import tinderBack.FoodTag;
 import tinderBack.Ingredient;
 import tinderBack.Period;
 import tinderBack.PeriodUpdate;
+import tinderBack.Profile;
 import tinderBack.Recipe;
 
 import java.sql.Connection;
@@ -606,19 +607,20 @@ public class DatabaseService {
 		queryAddTokenToDB(token, userId, livingTimeSeconds);
 	}
 
-//	/**
-//	 * По логину возвращает профиль пользователя
-//	 */
-//	public Profile getProfile(int userId) throws DBException {
-//		
-//	}
+	/**
+	 * По логину возвращает профиль пользователя
+	 */
+	public Profile getProfile(int userId) throws DBException {
+		//TODO
+		return null;
+	}
 
-//	/**
-//	 * По логину обновляет запись профиля в бд, по тз в newProfile - все поля заполнены, обновлёнными или старыми данными соответственно
-//	 */
-//	public void updateProfile(int userId, Profile newProfile) throws DBException {
-//	
-//	}
+	/**
+	 * По логину обновляет запись профиля в бд, по тз в newProfile - все поля заполнены, обновлёнными или старыми данными соответственно
+	 */
+	public void updateProfile(int userId, Profile newProfile) throws DBException {
+		//TODO
+	}
 
 	/**
 	 * Добавляем пользователя, тут могу кидать пустой профиль, но в тз это явно не указано
