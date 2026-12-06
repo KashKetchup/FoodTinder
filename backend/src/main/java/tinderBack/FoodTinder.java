@@ -1,6 +1,9 @@
 package tinderBack;
 
 import java.util.Set;
+
+import org.apache.commons.lang3.tuple.Pair;
+
 import java.io.UnsupportedEncodingException;
 import java.math.BigInteger;
 import java.security.MessageDigest;
@@ -157,7 +160,11 @@ base:      	for (Recipe breakfast : breakfasts) {
         try {
             if (m_challengePool.checkChallenge(s_challenge)) {
 
-                String s_password = m_dbService.getPassByLogin(login) + c_challenge + s_challenge;
+                Pair<Integer, String> pair = m_dbService.getIdPassByLogin(login);
+                int uid = pair.getLeft();
+                String passHash = pair.getRight();
+
+                String s_password = passHash + c_challenge + s_challenge;
                         
                 MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
                 byte[] server_hash = messageDigest.digest(s_password.getBytes("UTF-8"));
@@ -165,8 +172,7 @@ base:      	for (Recipe breakfast : breakfasts) {
                 String hex_hash = String.format("%064x", new BigInteger(1, server_hash));
                         //Можем хранить как Хекс или как массив байт, и сравнивать тоже
                 if (hex_hash.equals(h_password)) {
-                    m_dbService.addToken(hex_hash, m_dbService.getIdByLogin(login), 
-                        System.currentTimeMillis() + OFFSET_MILLIS);
+                    m_dbService.addToken(hex_hash, uid, OFFSET_MILLIS);
                     return true;
                 } else {
                     return false;
