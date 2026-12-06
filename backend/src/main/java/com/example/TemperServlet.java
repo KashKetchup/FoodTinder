@@ -24,10 +24,10 @@ public class TemperServlet extends FTServlet {
         PrintWriter out = resp.getWriter();
 
         try {
-            RecipeIdRequest temperRequest = objectMapper.readValue(req.getInputStream(), 
-                RecipeIdRequest.class);
-            String token = temperRequest.token();
-            int recipeId = temperRequest.recipeId();
+            String token = ServletUtils.getToken(req);
+            
+            int recipeId = objectMapper.readValue(req.getInputStream(), 
+                RecipeIdRequest.class).recipeId();
             if (recipeId >= 0) {
             
                 boolean result = foodTinder.temperRecipe(token, recipeId);

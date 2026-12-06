@@ -29,7 +29,8 @@ public class LikeServlet extends FTServlet {
             LikeRequest likeRequest = objectMapper.readValue(req.getInputStream(), 
             LikeRequest.class);
 
-            String token = likeRequest.token();
+            String token = ServletUtils.getToken(req);
+            
             int recipeId = likeRequest.recipeId();
             int operation = likeRequest.operation();
 
