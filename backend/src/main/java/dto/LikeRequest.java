@@ -1,5 +1,5 @@
 package dto;
 
-public record LikeRequest (String token, int recipeId, int operation) {
+public record LikeRequest (int recipeId, int operation) {
     // 0 - like, 1 - dislike
 }

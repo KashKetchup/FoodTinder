@@ -119,8 +119,12 @@ public class FoodTinder {
         throws FTException, NoSuchAlgorithmException, UnsupportedEncodingException {
         try {
             if (m_challengePool.checkChallenge(s_challenge)) {
-            	Pair<Integer, String> id_password = m_dbService.getIdPassByLogin(login);
-                String s_password = id_password.getValue() + c_challenge + s_challenge;
+
+                Pair<Integer, String> pair = m_dbService.getIdPassByLogin(login);
+                int uid = pair.getLeft();
+                String passHash = pair.getRight();
+
+                String s_password = passHash + c_challenge + s_challenge;
                         
                 MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
                 byte[] server_hash = messageDigest.digest(s_password.getBytes("UTF-8"));
@@ -128,7 +132,7 @@ public class FoodTinder {
                 String hex_hash = String.format("%064x", new BigInteger(1, server_hash));
                         //Можем хранить как Хекс или как массив байт, и сравнивать тоже
                 if (hex_hash.equals(h_password)) {
-                    m_dbService.addToken(hex_hash, id_password.getKey(), OFFSET_SECONDS);
+                    m_dbService.addToken(hex_hash, uid, OFFSET_SECONDS);
                     return true;
                 } else {
                     return false;

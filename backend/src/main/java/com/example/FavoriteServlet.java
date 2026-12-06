@@ -14,13 +14,8 @@ import tinderBack.TokenAccessException;
 import tomcatIntegration.FTServlet;
 import org.apache.commons.lang3.StringUtils;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import dto.TokenRequest;
-
 public class FavoriteServlet extends FTServlet {
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
 
         @Override 
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) 
@@ -30,8 +25,7 @@ public class FavoriteServlet extends FTServlet {
 
         PrintWriter out = resp.getWriter();
         try {
-            String token = objectMapper.readValue(req.getInputStream(), 
-                TokenRequest.class).token();
+            String token = ServletUtils.getToken(req);
             
             List<Recipe> favoriteRecipes = foodTinder.getFavorite(token);
 
