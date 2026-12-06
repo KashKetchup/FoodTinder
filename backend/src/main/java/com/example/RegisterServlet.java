@@ -49,6 +49,7 @@ public class RegisterServlet extends FTServlet{
     @Override 
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
     throws ServletException, IOException {
+    	req.setCharacterEncoding("URF-8");
 
         RegisterRequest regQuery = objectMapper.readValue(req.getInputStream(), RegisterRequest.class);
 

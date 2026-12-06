@@ -20,6 +20,7 @@ public class LikeServlet extends FTServlet {
     @Override 
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) 
     throws ServletException, IOException {
+    	req.setCharacterEncoding("URF-8");
         resp.setContentType("application/json");
         resp.setCharacterEncoding("UTF-8");
 

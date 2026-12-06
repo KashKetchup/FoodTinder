@@ -40,7 +40,7 @@ public class ProfileServlet extends FTServlet {
 	                "{\"id\": %d" + 
 	                ", \"name\": \"%s\"" + 
 	                ", \"birthday\": \"%s\"" + 
-	                ", \"gender\": \"%s\"" +
+	                ", \"sex\": \"%s\"" +
 	                ", \"height\": %f" +
 	                ", \"weight\": %f" +
 	                ", \"email\": \"%s\"}",

@@ -1,29 +1,52 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { sha256 } from 'js-sha256';
 import { Navigation } from '../components/Navigation.tsx';
 import './RegisterScreen.css';
 
+interface registerData {
+  state_flag: number;
+  salt: string;
+};
+
 export default function RegisterScreen() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
+  const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
 
   // Регистрация
-  const handleRegister = () => {
-    console.log('Register attempt:', { email, password });
-    // Здесь будет логика регистрации
-    alert('Функция регистрации будет реализована позже');
+  const handleRegister = async () => {
+    if (login.length !== 0 && password.length !== 0) {
+          const serverData: registerData = JSON.parse(
+            await fetch("/backend/register")
+            .then((response) => {
+              return response.json();
+            })
+            .catch((error) => {
+              console.error('Ошибка загрузки рецептов:', error);
+            }));
+          if (serverData.state_flag === 0) {
+            console.log("Login error");
+            return;
+          }
+          const saltedPass = sha256(password + serverData.salt);
+          const requestOptions = {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                login: login,
+                pass: saltedPass,
+              })
+          };
+          const status = JSON.parse(
+            await fetch('/backend/register', requestOptions)
+            .then(response => response.json()));
+        }
   };
 
   // Переход на страницу входа
   const handleGoToLogin = () => {
     navigate('/login');
-  };
-
-  const handleNavClick = (path: string) => {
-    if (location.pathname !== path) {
-      navigate(path);
-    }
   };
 
   return (
@@ -33,11 +56,11 @@ export default function RegisterScreen() {
         
         <div className="input-group">
           <input
-            type="email"
+            type="text"
             className="auth-input"
-            placeholder="Почта"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Логин"
+            value={login}
+            onChange={(e) => setLogin(e.target.value)}
           />
         </div>
 
