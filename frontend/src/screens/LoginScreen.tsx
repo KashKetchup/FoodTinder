@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { sha256 } from 'js-sha256';
 import { Navigation } from '../components/Navigation.tsx';
 import './LoginScreen.css';
@@ -14,18 +14,19 @@ export default function LoginScreen() {
   const navigate = useNavigate();
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const redirect = searchParams.get("redirect") || "";
 
   // Вход в акаунт
   const handleLogin = async () => {
     if (login.length !== 0 && password.length !== 0) {
-      const serverData: loginData = JSON.parse(
-        await fetch("/backend/login")
+      const serverData: loginData = await fetch("/backend/login")
         .then((response) => {
           return response.json();
         })
         .catch((error) => {
           console.error('Ошибка загрузки рецептов:', error);
-        }));
+        });
       if (serverData.state_flag === 0) {
         console.log("Login error");
         return;
@@ -44,15 +45,23 @@ export default function LoginScreen() {
             clientChallenge: clientChallenge,
           })
       };
-      const status = JSON.parse(
-        await fetch('/backend/login', requestOptions)
-        .then(response => response.json()));
+      const status = await fetch('/backend/login', requestOptions)
+        .then(response => response.json());
+      if (status.state_flag === 0) {
+        alert("Ошибка сервера");
+        return;
+      }
+      if (status.enter_flag === 0) {
+        alert("Неверный логин или пароль");
+        return;
+      }
+      navigate(redirect.length === 0 ? "/recipes" : redirect);
     }
   };
 
   // Переход на страницу регистрации
   const handleGoToRegister = () => {
-    navigate('/register');
+    navigate(`/register?redirect=${redirect}`);
   };
 
   // Восстановление пароля

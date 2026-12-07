@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import type { RecipeShort } from '../types/Types.tsx';
+import { useSearchParams } from 'react-router-dom';
+import type { Recipe } from '../types/Types.tsx';
 import { Navigation } from '../components/Navigation.tsx';
 import './RecipesScreen.css';
 import './SearchScreen.css';
 import { Filters } from '../components/Filters.tsx';
+import RecipeListItem from '../components/RecipeListItem.tsx';
 
 export default function RecipesScreen() {
-  const navigate = useNavigate();
-
-  const [recipes, setRecipes] = useState<RecipeShort[]>([]);
+  const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterOpen, setFilterOpen] = useState(false);
   
@@ -45,10 +44,6 @@ export default function RecipesScreen() {
     }
   };
 
-  const handleRecipePress = (recipe: any) => {
-    navigate(`/recipe?id=${recipe.id}`);
-  };
-
   if (loading) {
     return (
       <div className="loading-container">
@@ -82,21 +77,8 @@ export default function RecipesScreen() {
             Нет рецептов, удовлетворяющих фильтрам
           </p>
         ) : (recipes.map((recipe) => (
-          <div
-            key={recipe.id}
-            className="recipe-block"
-            onClick={() => handleRecipePress(recipe)}
-          >
-            <img
-              src={recipe.imageUrl}
-              alt={recipe.title}
-              className="recipe-image"
-            />
-            <div className="recipe-info">
-              <h2 className="recipe-title">{recipe.title}</h2>
-              <p className="recipe-description">{recipe.description}</p>
-            </div>
-          </div>
+          <RecipeListItem recipeData={recipe}
+            origin="/recipes" />
         )))}
       </main>
       <Navigation />

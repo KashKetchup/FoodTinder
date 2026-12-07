@@ -35,17 +35,15 @@ public class ProfileServlet extends FTServlet {
             } else {
 
             	jsonOut = String.format(
-	                "{\"id\": %d" + 
-	                ", \"name\": \"%s\"" + 
+	                "{\"name\": \"%s\"" + 
 	                ", \"birthday\": \"%s\"" + 
-	                ", \"sex\": \"%s\"" +
-	                ", \"height\": %f" +
-	                ", \"weight\": %f" +
+	                ", \"sex\": %b" +
+	                ", \"height\": %d" +
+	                ", \"weight\": %d" +
 	                ", \"email\": \"%s\"}",
-	                profile.id(), profile.name(),
-                    profile.birthday(), profile.gender(),
-                    profile.height(), profile.weight(),
-                    profile.email());
+	                profile.name(), profile.birthday(),
+	                profile.gender(), profile.height(),
+	                profile.weight(), profile.email());
             }
             out.print(jsonOut);
             out.flush();
@@ -62,6 +60,7 @@ public class ProfileServlet extends FTServlet {
 
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) 
     throws ServletException, IOException {
+    	req.setCharacterEncoding("UTF-8");
         resp.setContentType("application/json");
         resp.setCharacterEncoding("UTF-8");
 

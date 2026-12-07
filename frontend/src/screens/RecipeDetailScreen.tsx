@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { Recipe } from '../types/Recipe.tsx';
+import type { Recipe } from '../types/Types.tsx';
 import { Navigation } from '../components/Navigation.tsx';
 import './RecipeDetailScreen.css';
 

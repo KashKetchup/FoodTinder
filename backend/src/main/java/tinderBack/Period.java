@@ -1,3 +1,3 @@
 package tinderBack;
 
-public record Period(String id, String name, Diet[] dayDiets) {}
+public record Period(String id, String name, Diet[] diet) {}

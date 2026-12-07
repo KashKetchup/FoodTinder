@@ -49,7 +49,7 @@ public class RegisterServlet extends FTServlet{
     @Override 
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
     throws ServletException, IOException {
-    	req.setCharacterEncoding("URF-8");
+    	req.setCharacterEncoding("UTF-8");
 
         RegisterRequest regQuery = objectMapper.readValue(req.getInputStream(), RegisterRequest.class);
 
@@ -59,7 +59,7 @@ public class RegisterServlet extends FTServlet{
         PrintWriter out = resp.getWriter();
         try {
             int add_flag = foodTinder.addUserQuery(login, pass);
-            out.print("{\"state_flag\": 1, \"user_exist\": \"" + add_flag + "\";}");
+            out.print("{\"state_flag\": 1, \"user_exist\": %d}".formatted(add_flag));
 
         } catch (FTException fte) {
             out.print("{\"state_flag\": 0}");

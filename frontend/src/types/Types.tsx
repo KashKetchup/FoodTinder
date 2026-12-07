@@ -1,3 +1,12 @@
+export interface Profile {
+  name: string;
+  birthday: string;
+  sex: boolean;
+  height: number;
+  weight: number;
+  email: string;
+}
+
 export interface Diet {
   dayDiets: Record<string, Recipe[]>[];
 }
@@ -5,10 +14,10 @@ export interface Diet {
 export interface Period {
   id: string;
   title: string;
-  diets: Diet;
+  diet: Diet;
 }
 
-export interface RecipeShort {
+export interface Recipe {
   id: number;
   title: string;
   description: string;
@@ -20,12 +29,10 @@ export interface RecipeShort {
   fats: number;
   carbs: number;
   difficulty: number;
-}
-
-export interface Recipe extends RecipeShort {
   instruction: string;
   ingredients: Ingredient[];
   tags: Tag[];
+  favorite: boolean;
 }
 
 export interface Tag {
@@ -36,6 +43,7 @@ export interface Tag {
 export interface Ingredient {
     id: number;
     title: string;
+    amount: number;
     measure: string;
 }
 

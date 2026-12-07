@@ -35,6 +35,7 @@ public class RecipeServlet extends FTServlet{
         PrintWriter out = resp.getWriter();
 
         try {
+            String token = ServletUtils.getToken(req);
             
             Set<Integer> includeIngredient = parseNumbers(req.getParameter("in_ingr"));
             Set<Integer> includeTag = parseNumbers(req.getParameter("in_tag"));
@@ -42,7 +43,7 @@ public class RecipeServlet extends FTServlet{
             Set<Integer> excludeTag = parseNumbers(req.getParameter("ex_tag"));
 
             List<Recipe> recipes = foodTinder.findRecomendRecipes(includeTag, excludeTag,
-                includeIngredient, excludeIngredient);
+                includeIngredient, excludeIngredient, token);
             /*
              * Преобразование рецептов в массив объектов JSON
              * Реализуется как StringUtils.join('[', str, ']'), где

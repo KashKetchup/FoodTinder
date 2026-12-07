@@ -57,6 +57,16 @@
 
 
     <servlet>
+        <servlet-name>logout</servlet-name>
+        <servlet-class>com.example.LogoutServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>logout</servlet-name>
+        <url-pattern>/backend/logout</url-pattern>
+    </servlet-mapping>
+
+
+    <servlet>
         <servlet-name>profile</servlet-name>
         <servlet-class>com.example.ProfileServlet</servlet-class>
     </servlet>

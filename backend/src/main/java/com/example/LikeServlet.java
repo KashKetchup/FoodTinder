@@ -20,15 +20,15 @@ public class LikeServlet extends FTServlet {
     @Override 
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) 
     throws ServletException, IOException {
-    	req.setCharacterEncoding("URF-8");
+    	req.setCharacterEncoding("UTF-8");
         resp.setContentType("application/json");
         resp.setCharacterEncoding("UTF-8");
 
         PrintWriter out = resp.getWriter();
         try {
 
-            LikeRequest likeRequest = objectMapper.readValue(req.getInputStream(), 
-            LikeRequest.class);
+            LikeRequest likeRequest = objectMapper.readValue(
+            		req.getInputStream(), LikeRequest.class);
 
             String token = ServletUtils.getToken(req);
             

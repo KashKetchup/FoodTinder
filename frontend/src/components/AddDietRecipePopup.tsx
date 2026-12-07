@@ -57,15 +57,15 @@ export function AddDietRecipePopup({
                 ) : (recipes.map((recipe) => (
                     <div
                     key={recipe.id}
-                    className="Recipe-block"
+                    className="recipe-block"
                     onClick={() => handleRecipePress(recipe)}>
                         <img
                             src={recipe.imageUrl}
                             alt={recipe.title}
-                            className="Recipe-image"
+                            className="recipe-image"
                         />
-                        <div className="Recipe-info">
-                            <h2 className="Recipe-title">{recipe.title}</h2>
+                        <div className="recipe-info">
+                            <h2 className="recipe-title">{recipe.title}</h2>
                         </div>
                     </div>
                 )))}
