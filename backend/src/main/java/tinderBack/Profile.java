@@ -1,4 +1,4 @@
 package tinderBack;
 
-public record Profile(int id, String name, String birthday, 
-    String gender, double height, double weight, String email) {}
+public record Profile(String name, String birthday, 
+    boolean gender, int height, int weight, String email) {}

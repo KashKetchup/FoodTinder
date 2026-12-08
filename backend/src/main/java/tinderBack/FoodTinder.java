@@ -7,7 +7,6 @@ import org.apache.commons.lang3.tuple.Pair;
 import java.io.UnsupportedEncodingException;
 import java.math.BigInteger;
 import java.security.MessageDigest;
-import java.util.HashSet;
 import java.util.List;
 import database.*;
 
@@ -16,7 +15,7 @@ import java.security.NoSuchAlgorithmException;
 
 public class FoodTinder {
 
-    private static final long OFFSET_MILLIS = 60 * 60 * 1000;
+    private static final int OFFSET_SECONDS = 60 * 60;
     private final DatabaseService m_dbService;
     private final ChallengePool m_challengePool;
 
@@ -46,64 +45,28 @@ public class FoodTinder {
 
     public List<Recipe> findRecomendRecipes (
         Set<Integer> includedTags, Set<Integer> excludedTags,
-        Set<Integer> includedIngr, Set<Integer> excludedIngr) throws FTException {
+        Set<Integer> includedIngr, Set<Integer> excludedIngr,
+        String token) throws FTException {
         try {
+            int uid = m_dbService.checkToken(token);
             return m_dbService.getRecipesByTags
             (
                 5, 
                 includedTags, excludedTags, 
-                includedIngr, excludedIngr
+                includedIngr, excludedIngr,
+                uid
             );
         } catch (DBException dbe) {
             throw new FTException(dbe.getMessage());
         }  
     }
-    
-    public List<Diet> findRecomendDiets(
-    		int daysCount,
-            Set<Integer> includedTags, Set<Integer> excludedTags,
-            Set<Integer> includedIngr, Set<Integer> excludedIngr) throws FTException {
-        try {
-        	List<Recipe> breakfasts = m_dbService.getBreakfasts(daysCount, 
-        			includedTags, excludedTags, includedIngr, excludedIngr);
-        	List<Recipe> lunches = m_dbService.getLunches(daysCount, 
-        			includedTags, excludedTags, includedIngr, excludedIngr);
-        	List<Recipe> dinners = m_dbService.getDinners(daysCount, 
-        			includedTags, excludedTags, includedIngr, excludedIngr);
-        	Set<Diet> diets = new HashSet<Diet>();
-base:      	for (Recipe breakfast : breakfasts) {
-        		for (Recipe lunch : lunches) {
-        			for (Recipe dinner : dinners) {
-                		diets.add(new Diet(0, "", breakfast, lunch, dinner));
-                		if (diets.size() == daysCount) {
-                			break base;
-                		}
-                	}
-            	}
-        	}
-        	if (diets.size() == daysCount) {
-        		return diets.stream().toList();
-        	}
-        	return List.of();
-        } catch (DBException dbe) {
-            throw new FTException(dbe.getMessage());
-        }  
-    }
 
-
-    public Recipe getRecipe(int id) throws FTException {
+    public Recipe getRecipe(String token, int id) throws FTException {
         try {
-            return m_dbService.getRecipe(id);
+            int uid = m_dbService.checkToken(token);
+            return m_dbService.getRecipe(id, uid);
 
             //DBException
-        } catch (DBException dbe) {
-            throw new FTException(dbe.getMessage());
-        }
-    }
-    
-    public Diet getDiet(int id) throws FTException {
-        try {
-            return m_dbService.getDiet(id);
         } catch (DBException dbe) {
             throw new FTException(dbe.getMessage());
         }
@@ -115,11 +78,13 @@ base:      	for (Recipe breakfast : breakfasts) {
 //=========================================<Login and Register>======================================
 
     public String getSalt() throws FTException {
-        try {
-            return m_dbService.getSalt();
-        } catch (DBException dbe) {
-            throw new FTException(dbe.getMessage());
-        }
+    	//TODO
+    	return "abracadabra";
+//        try {
+//            return m_dbService.getSalt();
+//        } catch (DBException dbe) {
+//            throw new FTException(dbe.getMessage());
+//        }
     }
 
     public String getChallenge() {
@@ -128,11 +93,10 @@ base:      	for (Recipe breakfast : breakfasts) {
 
     public int addUserQuery(String login, String password) throws FTException {
         try {
-            if (m_dbService.checkUserExistence(login)) {
-                return 0;
-            } else {
-                m_dbService.addUser(login, password);  
-                return 1; 
+            if (m_dbService.addUser(login, password)) {
+                return 1;
+            } else { 
+                return 0; 
             }
             
         } catch (DBException dbe) {
@@ -159,8 +123,10 @@ base:      	for (Recipe breakfast : breakfasts) {
         throws FTException, NoSuchAlgorithmException, UnsupportedEncodingException {
         try {
             if (m_challengePool.checkChallenge(s_challenge)) {
-
                 Pair<Integer, String> pair = m_dbService.getIdPassByLogin(login);
+                if (pair == null) {
+                	return false;
+                }
                 int uid = pair.getLeft();
                 String passHash = pair.getRight();
 
@@ -172,7 +138,7 @@ base:      	for (Recipe breakfast : breakfasts) {
                 String hex_hash = String.format("%064x", new BigInteger(1, server_hash));
                         //Можем хранить как Хекс или как массив байт, и сравнивать тоже
                 if (hex_hash.equals(h_password)) {
-                    m_dbService.addToken(hex_hash, uid, OFFSET_MILLIS);
+                    m_dbService.addToken(hex_hash, uid, OFFSET_SECONDS);
                     return true;
                 } else {
                     return false;
@@ -182,6 +148,19 @@ base:      	for (Recipe breakfast : breakfasts) {
         } catch (DBException dbe) {
             throw new FTException(dbe.getMessage());
         }
+    }
+    
+    public boolean logout(String token) throws FTException {
+		try {
+			m_dbService.removeToken(token);
+			return true;
+        } catch (DBException dbe) {
+            throw new FTException(dbe.getMessage());
+        }
+	}
+    
+    public int getTokenLifeTime() {
+    	return OFFSET_SECONDS;
     }
 
     public boolean updateProfile(String token, Profile updateProfile) throws FTException {
@@ -256,16 +235,59 @@ base:      	for (Recipe breakfast : breakfasts) {
 
     public boolean untemperRecipes(String token) 
     throws FTException, TokenAccessException {
-        try {
-            Integer uid = m_dbService.checkToken(token);
-            if (uid.equals(null)) {
+//        try {
+//            Integer uid = m_dbService.checkToken(token);
+//            if (uid.equals(null)) {
+//                throw new TokenAccessException("Uncorrect token");
+//            }
+//            m_dbService.resetTempered(uid);
+//            return true;
+//        } catch (DBException dbe) {
+//            return false;
+//        }
+    	//TODO
+    	return true;
+    }
+
+    public List<String> getMealsNames(String token) throws TokenAccessException, FTException {
+		try {
+            int uid = m_dbService.checkToken(token);
+            if (uid == 0) {
                 throw new TokenAccessException("Uncorrect token");
             }
-            m_dbService.resetTempered(uid);
+            List<String> mealsNames = m_dbService.getUserMealsNames(uid);
+            return mealsNames;
+        
+        } catch (DBException dbe) {
+            throw new FTException(dbe.getMessage());
+        }
+	}
+    
+	public List<Period> getPeriods(String token) throws TokenAccessException, FTException {
+		try {
+            int uid = m_dbService.checkToken(token);
+            if (uid == 0) {
+                throw new TokenAccessException("Uncorrect token");
+            }
+            List<Period> periods = m_dbService.getUserPeriods(uid);
+            return periods;
+        
+        } catch (DBException dbe) {
+            throw new FTException(dbe.getMessage());
+        }
+	}
+
+	public boolean updatePeriods(String token, List<String> newMealsNames, 
+			PeriodUpdate periodUpdate, boolean isDelete) throws TokenAccessException {
+		try {
+            int uid = m_dbService.checkToken(token);
+            if (uid == 0) {
+                throw new TokenAccessException("Uncorrect token");
+            }
+            m_dbService.setUserPeriods(uid, newMealsNames, periodUpdate, isDelete);
             return true;
         } catch (DBException dbe) {
             return false;
         }
-    }
-    
+	}
 }

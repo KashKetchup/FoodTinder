@@ -15,10 +15,8 @@ import tomcatIntegration.FTServlet;
 import org.apache.commons.lang3.StringUtils;
 
 public class FavoriteServlet extends FTServlet {
-
-
-        @Override 
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp) 
+	@Override 
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) 
     throws ServletException, IOException {
         resp.setContentType("application/json");
         resp.setCharacterEncoding("UTF-8");
@@ -29,10 +27,14 @@ public class FavoriteServlet extends FTServlet {
             
             List<Recipe> favoriteRecipes = foodTinder.getFavorite(token);
 
-            String jsonOut = "{\"state_flag\": 1, \"access_flag\": 1, recipes:" 
-                + StringUtils.join('[', 
-                favoriteRecipes.stream().map(recipe -> ServletUtils.convertRecipeToJSON(recipe))
-                .collect(Collectors.joining(", ")), ']');
+            String jsonOut = String.format(
+            		"{\"state_flag\": 1, \"access_flag\": 1, \"recipes\": %s}", 
+            		StringUtils.join('[', 
+            				favoriteRecipes.stream().map(
+            						recipe -> ServletUtils.convertRecipeToJSON(recipe))
+            					.collect(Collectors.joining(", ")), 
+            					']')
+            		);
             out.print(jsonOut);
       
         } catch (FTException fte) {

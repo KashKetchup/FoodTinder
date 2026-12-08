@@ -1,14 +1,10 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-
-interface Elem {
-    id: number;
-    title: string;
-}
+import { Tag } from "../types/Types.tsx";
 
 interface AutocompleteInputProps {
     paramName: string;
-    allElemsList: Elem[];
+    allTagsList: Tag[];
     sectionTitle: string;
     sectionDescription: string;
     inputPlaceholder: string;
@@ -16,62 +12,62 @@ interface AutocompleteInputProps {
     isBlackList: boolean;
 }
 
-export function AutocompleteInput({ paramName, allElemsList,
+export function AutocompleteInput({ paramName, allTagsList,
     sectionTitle, sectionDescription,
     inputPlaceholder, emptyMessage,
     isBlackList } : AutocompleteInputProps) {
     const [searchParams, setSearchParams] = useSearchParams();
     const [openHint, setOpenHint] = useState(false);
 
-    const [elemsListInput, setElemsListInput] = useState<string>('');
+    const [tagsListInput, setTagsListInput] = useState<string>('');
 
-    const [elemsList, setElemsList] = useState<Elem[]>(() => {
-        const elems = searchParams.get(paramName);
-        if (elems) {
-            const ids: number[] = elems.split(',').map((str) => str.trim())
+    const [tagsList, setTagsList] = useState<Tag[]>(() => {
+        const tags = searchParams.get(paramName);
+        if (tags) {
+            const ids: number[] = tags.split(',').map((str) => str.trim())
                 .filter((str) => str !== '').map(Number).filter((id) => !Number.isNaN(id));
-            return allElemsList.filter((elem) => ids.includes(elem.id));
+            return allTagsList.filter((tag) => ids.includes(tag.id));
         }
         return [];
     });
 
     useEffect(() => {
         setSearchParams((prevParams) => {
-            if (elemsList.length === 0) {
+            if (tagsList.length === 0) {
                 prevParams.delete(paramName);
             } else {
-                prevParams.set(paramName, elemsList.map((elem) => elem.id).join(','));
+                prevParams.set(paramName, tagsList.map((tag) => tag.id).join(','));
             }
             return prevParams;
         }); 
-    }, [elemsList, setSearchParams]);
+    }, [tagsList, setSearchParams]);
 
-    const filteredSuggestions = allElemsList.filter((elem) =>
-        elem.title.toLowerCase().includes(elemsListInput.toLowerCase())).slice(0, 5);
+    const filteredSuggestions = allTagsList.filter((tag) =>
+        tag.title.toLowerCase().includes(tagsListInput.toLowerCase())).slice(0, 5);
 
-    const handleElemsListAdd = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const handleTagsListAdd = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Enter' || e.key === ',') {
             e.preventDefault();
-            const elemTitle = elemsListInput.trim().toLowerCase();
-            const elemValue = allElemsList.find((elem) => elem.title === elemTitle);
-            if (elemValue && !elemsList.includes(elemValue)) {
-                setElemsList([...elemsList, elemValue]);
+            const tagTitle = tagsListInput.trim().toLowerCase();
+            const tagValue = allTagsList.find((tag) => tag.title === tagTitle);
+            if (tagValue && !tagsList.includes(tagValue)) {
+                setTagsList([...tagsList, tagValue]);
                 setOpenHint(false);
             }
-            setElemsListInput('');
+            setTagsListInput('');
         }
     };
 
-    const handleElemsListRemove = (elemToRemove: Elem) => {
-        setElemsList(elemsList.filter(elem => elem !== elemToRemove));
+    const handleTagsListRemove = (tagToRemove: Tag) => {
+        setTagsList(tagsList.filter(tag => tag !== tagToRemove));
     };
 
-    const handleSelect = (elem: Elem) => {
-        if (elem && !elemsList.includes(elem)) {
-            setElemsList([...elemsList, elem]);
+    const handleSelect = (tag: Tag) => {
+        if (tag && !tagsList.includes(tag)) {
+            setTagsList([...tagsList, tag]);
             setOpenHint(false);
         }
-        setElemsListInput('');
+        setTagsListInput('');
     };
 
     return (
@@ -83,38 +79,38 @@ export function AutocompleteInput({ paramName, allElemsList,
             type="text"
             className="filter-input"
             placeholder={`${inputPlaceholder}`}
-            value={elemsListInput}
-            onChange={(e) => setElemsListInput(e.target.value)}
-            onKeyDown={handleElemsListAdd}
+            value={tagsListInput}
+            onChange={(e) => setTagsListInput(e.target.value)}
+            onKeyDown={handleTagsListAdd}
             onFocus={() => setOpenHint(true)}
             onBlur={() => setTimeout(() => setOpenHint(false), 150)}
           />
           {openHint && filteredSuggestions.length > 0 && (
             <ul className="hint-list">
-            {filteredSuggestions.map((elem) => (
+            {filteredSuggestions.map((tag) => (
                 <li className="hint-option"
-                key={elem.id}
-                onMouseDown={() => handleSelect(elem)}
+                key={tag.id}
+                onClick={() => handleSelect(tag)}
                 >
-                {elem.title}
+                {tag.title}
                 </li>
             ))}
             </ul>
         )}
           
           <div className="tags-container">
-            {elemsList.map((tag) => (
+            {tagsList.map((tag) => (
               <span key={tag.id} className={`"tag ${isBlackList ? "tag-black" : "tag-white"}"`}>
                 {tag.title}
                 <button 
                   className="tag-remove" 
-                  onClick={() => handleElemsListRemove(tag)}
+                  onClick={() => handleTagsListRemove(tag)}
                 >
                   ×
                 </button>
               </span>
             ))}
-            {elemsList.length === 0 && (
+            {tagsList.length === 0 && (
               <span className="empty-message">{emptyMessage}</span>
             )}
           </div>

@@ -1,18 +1,17 @@
 import { useState, useEffect } from "react";
-import { Ingredient, Tag } from "../types/Tags";
+import { Tag } from "../types/Types.tsx";
 import { useSearchParams } from "react-router-dom";
 import { AutocompleteInput } from "./AutocompleteInput";
 import { Navigation } from "./Navigation";
 
 interface FiltersProps {
-    forDiets: boolean
     onApply: () => void;
 }
 
-export function Filters({ forDiets, onApply } : FiltersProps) {
+export function Filters({ onApply } : FiltersProps) {
     const [searchParams, setSearchParams] = useSearchParams();
 
-    const [allIngs, setAllIngs] = useState<Ingredient[]>([]);
+    const [allIngs, setAllIngs] = useState<Tag[]>([]);
     const [allTags, setAllTags] = useState<Tag[]>([]);
     
     useEffect(() => {
@@ -29,12 +28,6 @@ export function Filters({ forDiets, onApply } : FiltersProps) {
     };
 
     const handleSubmit = () => {
-        if (forDiets && searchParams.get("days_count") === null) {
-            setSearchParams((prevParams) => {
-                prevParams.set("days_count", "1");
-                return prevParams;
-            })
-        }
         onApply();
     }
 
@@ -44,25 +37,9 @@ export function Filters({ forDiets, onApply } : FiltersProps) {
             <h1>Фильтр рецептов</h1>
         </header>
 
-        {forDiets && (
-            <label>
-                Выберите количество дней
-                <select
-                    onChange={(e) => setSearchParams((prevParams) => {
-                            prevParams.set("days_count", e.target.value);
-                            return prevParams;
-                    })}
-                >
-                    <option value="1">1 день</option>
-                    <option value="3">3 дня</option>
-                    <option value="7">Неделя</option>
-                </select>
-            </label>
-        )}
-
         <AutocompleteInput
             paramName="exclude_ingredients"
-            allElemsList={allIngs}
+            allTagsList={allIngs}
             sectionTitle="Black List ингредиентов"
             sectionDescription="Ингредиенты, которые НЕ должны быть в рецепте"
             inputPlaceholder="Введите ингредиент и нажмите ','"
@@ -71,7 +48,7 @@ export function Filters({ forDiets, onApply } : FiltersProps) {
 
         <AutocompleteInput
             paramName="include_ingredients"
-            allElemsList={allIngs}
+            allTagsList={allIngs}
             sectionTitle="White List ингредиентов"
             sectionDescription="Обязательные ингредиенты"
             inputPlaceholder="Введите ингредиент и нажмите ','"
@@ -80,7 +57,7 @@ export function Filters({ forDiets, onApply } : FiltersProps) {
             
         <AutocompleteInput
             paramName="exclude_tags"
-            allElemsList={allTags}
+            allTagsList={allTags}
             sectionTitle="Black List тегов"
             sectionDescription="Теги, которыми НЕ должен быть отмечен рецепт"
             inputPlaceholder="Введите тег и нажмите ','"
@@ -89,7 +66,7 @@ export function Filters({ forDiets, onApply } : FiltersProps) {
             
         <AutocompleteInput
             paramName="include_tags"
-            allElemsList={allTags}
+            allTagsList={allTags}
             sectionTitle="White List тегов"
             sectionDescription="Обязательные теги"
             inputPlaceholder="Введите тег и нажмите ','"

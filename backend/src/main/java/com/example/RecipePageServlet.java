@@ -28,8 +28,9 @@ public class RecipePageServlet extends FTServlet{
         PrintWriter out = resp.getWriter();
 
         try {
+            String token = ServletUtils.getToken(req);
             Integer id = Integer.parseInt(req.getParameter("id"));
-            Recipe recipe = foodTinder.getRecipe(id);
+            Recipe recipe = foodTinder.getRecipe(token, id);
             String jsonOut;
             if (recipe == null) {
             	jsonOut = "{\"state_flag\": 1}";

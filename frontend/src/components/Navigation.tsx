@@ -5,7 +5,6 @@ export function Navigation() {
     const location = useLocation();
     const navigate = useNavigate();
 
-    // Универсальный обработчик навигации с проверкой текущего пути
     const handleNavClick = (path: string) => {
         if (location.pathname !== path) {
             navigate(path);
@@ -18,7 +17,7 @@ export function Navigation() {
           onClick={() => handleNavClick('/')}
         >
           <span className="nav-icon">🏠</span>
-          <span>Home</span>
+          <span>Главная</span>
         </button>
 
         <button 
@@ -26,7 +25,15 @@ export function Navigation() {
           onClick={() => handleNavClick('/recipes')}
         >
           <span className="nav-icon">🍕</span>
-          <span>Search</span>
+          <span>Рецепты</span>
+        </button>
+
+        <button 
+          className={`nav-btn ${location.pathname === '/favorites' ? 'active' : ''}`} 
+          onClick={() => handleNavClick('/favorites')}
+        >
+          <span className="nav-icon">❤️</span>
+          <span>Избранное</span>
         </button>
 
         <button 
@@ -34,24 +41,23 @@ export function Navigation() {
           onClick={() => handleNavClick('/diets')}
         >
           <span className="nav-icon">🍽️</span>
-          <span>Search</span>
+          <span>Рационы</span>
         </button>
 
-        <button 
-          className={`nav-btn ${location.pathname === '/favorites' ? 'active' : ''}`} 
-          onClick={() => handleNavClick('/login')}
+        {document.cookie.match("(^|;)\\s*token\\s*=\\s*([^;]+)") !== null ? (<button 
+          className={`nav-btn ${location.pathname === '/profile' ? 'active' : ''}`} 
+          onClick={() => handleNavClick('/profile')}
         >
-          <span className="nav-icon">❤️</span>
-          <span>Favorites</span>
-        </button>
-
-        <button 
-          className={`nav-btn ${location.pathname === '/login' ? 'active' : ''}`} 
+          <span className="nav-icon">👤</span>
+          <span>Профиль</span>
+        </button>) : 
+        (<button 
+          className={`nav-btn ${location.pathname.startsWith('/login') ? 'active' : ''}`} 
           onClick={() => handleNavClick('/login')}
         >
           <span className="nav-icon">👤</span>
-          <span>Login</span>
-        </button>
+          <span>Войти</span>
+        </button>)}
       </nav>
     );
 }
