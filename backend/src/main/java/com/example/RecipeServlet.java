@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import tomcatIntegration.*;
@@ -36,6 +37,13 @@ public class RecipeServlet extends FTServlet{
 
         try {
             String token = ServletUtils.getToken(req);
+            if (token.equals(null)) {
+                token = ServletUtils.freeTokenForEveryone();
+                Cookie tokenCookie = new Cookie("token", token);
+                tokenCookie.setMaxAge(foodTinder.getTokenLifeTime());
+                tokenCookie.setPath("/");
+                resp.addCookie(tokenCookie);
+            }
             
             Set<Integer> includeIngredient = parseNumbers(req.getParameter("in_ingr"));
             Set<Integer> includeTag = parseNumbers(req.getParameter("in_tag"));

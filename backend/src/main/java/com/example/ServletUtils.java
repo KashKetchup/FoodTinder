@@ -1,6 +1,8 @@
 package com.example;
 
+import java.security.SecureRandom;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
@@ -15,6 +17,11 @@ import tinderBack.Recipe;
 import tinderBack.Period;
 
 public class ServletUtils {
+
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private static final Base64.Encoder BASE64_URL_ENCODER = Base64.getUrlEncoder().withoutPadding();
+
+
 	public static String convertTagToJSON(FoodTag tag) {
 		return String.format(
 				"{\"id\": %d" +
@@ -125,5 +132,11 @@ public class ServletUtils {
             }
         }
         return "";
+    }
+
+    public static String freeTokenForEveryone() {
+        byte[] randomBytes = new byte[32];
+        SECURE_RANDOM.nextBytes(randomBytes);
+        return BASE64_URL_ENCODER.encodeToString(randomBytes);
     }
 }

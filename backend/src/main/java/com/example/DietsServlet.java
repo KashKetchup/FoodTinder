@@ -47,6 +47,14 @@ public class DietsServlet extends FTServlet{
 
         try {
             String token = ServletUtils.getToken(req);
+            if (token.equals(null)) {
+                token = ServletUtils.freeTokenForEveryone();
+                Cookie tokenCookie = new Cookie("token", token);
+                tokenCookie.setMaxAge(foodTinder.getTokenLifeTime());
+                tokenCookie.setPath("/");
+                resp.addCookie(tokenCookie);
+            }
+
             List<String> mealsNames = foodTinder.getMealsNames(token);
             List<Period> periods = foodTinder.getPeriods(token);
             /*

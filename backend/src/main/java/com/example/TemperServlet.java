@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import dto.RecipeIdRequest;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import tinderBack.FTException;
@@ -26,6 +27,13 @@ public class TemperServlet extends FTServlet {
 
         try {
             String token = ServletUtils.getToken(req);
+            if (token.equals(null)) {
+                token = ServletUtils.freeTokenForEveryone();
+                Cookie tokenCookie = new Cookie("token", token);
+                tokenCookie.setMaxAge(foodTinder.getTokenLifeTime());
+                tokenCookie.setPath("/");
+                resp.addCookie(tokenCookie);
+            }
             
             int recipeId = objectMapper.readValue(req.getInputStream(), 
                 RecipeIdRequest.class).recipeId();

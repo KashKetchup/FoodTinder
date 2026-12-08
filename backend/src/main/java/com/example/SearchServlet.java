@@ -11,6 +11,7 @@ import java.io.PrintWriter;
 
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -32,6 +33,16 @@ public class SearchServlet extends FTServlet {
         PrintWriter out = resp.getWriter();
 
         try {
+            String token = ServletUtils.getToken(req);
+            if (token.equals(null)) {
+                token = ServletUtils.freeTokenForEveryone();
+                Cookie tokenCookie = new Cookie("token", token);
+                tokenCookie.setMaxAge(foodTinder.getTokenLifeTime());
+                tokenCookie.setPath("/");
+                resp.addCookie(tokenCookie);
+            }
+
+
             List<FoodTag> tags = (List<FoodTag>)foodTinder.getAllTags();
             List<Ingredient> ingr = (List<Ingredient>)foodTinder.getAllIngredients(); 
 
