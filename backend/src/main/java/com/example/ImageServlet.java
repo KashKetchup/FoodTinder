@@ -21,6 +21,49 @@ public class ImageServlet extends FTServlet {
     private ObjectMapper objectMapper = new ObjectMapper();
     private final HttpClient httpClient = HttpClient.newHttpClient();
 
+    @Override 
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) 
+    throws ServletException, IOException {
+resp.setContentType("image/jpeg");
+        ServletOutputStream out = resp.getOutputStream();
+        try {
+            Integer.parseInt(req.getParameter("recipeId"));
+            Integer.parseInt(req.getParameter("imageId"));
+
+            StringBuilder targetUrl = new StringBuilder("http://localhost:8000/recipes/");
+            targetUrl.append(req.getParameter("recipeId") + "/" 
+                + req.getParameter("imageId")+ ".jpeg");
+
+            String resultUrl = targetUrl.toString();
+            System.out.println(resultUrl);
+            HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(resultUrl))
+                .header("Accept", "image/jpeg") // Запрашиваем именно JPEG
+                .GET()
+                .build();
+            
+            HttpResponse<InputStream> response = httpClient.send(request, 
+                HttpResponse.BodyHandlers.ofInputStream());
+
+            if (response.statusCode() == 200) {
+                resp.setContentType("image/jpeg");
+ 
+                InputStream in = response.body();
+                in.transferTo(out);
+                in.close();
+            } else {
+                throw new HttpConnectTimeoutException("Failed to retrieve image");
+            }
+
+        } catch (IllegalArgumentException iae) {
+            System.out.println("ImageServlet: Illegal argument:\n" + iae.getMessage());
+        } catch (InterruptedException e) {
+            System.out.println("ImageServlet: Error accessing image server:\n" + e.getMessage());
+        } finally {
+            out.close();
+        }
+    }
+
 
     @Override 
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) 
