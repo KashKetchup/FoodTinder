@@ -121,6 +121,6 @@
     </servlet>
     <servlet-mapping>
         <servlet-name>image</servlet-name>
-        <url-pattern>/backend/image</url-pattern>
+        <url-pattern>/image/*</url-pattern>
     </servlet-mapping>
 </web-app>

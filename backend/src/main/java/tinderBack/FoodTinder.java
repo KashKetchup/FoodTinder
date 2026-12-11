@@ -78,13 +78,8 @@ public class FoodTinder {
 //=========================================<Login and Register>======================================
 
     public String getSalt() throws FTException {
-    	//TODO
-    	return "abracadabra";
-//        try {
-//            return m_dbService.getSalt();
-//        } catch (DBException dbe) {
-//            throw new FTException(dbe.getMessage());
-//        }
+    	
+    	return System.getenv("SALT");
     }
 
     public String getChallenge() {
