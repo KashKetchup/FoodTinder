@@ -39,14 +39,7 @@ public class DietsServlet extends FTServlet{
         PrintWriter out = resp.getWriter();
 
         try {
-            String token = ServletUtils.getToken(req);
-            if (token.equals(null)) {
-                token = ServletUtils.freeTokenForEveryone();
-                Cookie tokenCookie = new Cookie("token", token);
-                tokenCookie.setMaxAge(foodTinder.getTokenLifeTime());
-                tokenCookie.setPath("/");
-                resp.addCookie(tokenCookie);
-            }
+            String token = ServletUtils.getToken(req, resp, foodTinder.getTokenLifeTime());
         	List<DietInfo> dietsInfo = foodTinder.getDietsInfo(token);
         	out.print("{\"state_flag\": 1, \"access_flag\": 1, \"dietsInfo\": %s}".formatted(
         			StringUtils.join(
@@ -87,7 +80,7 @@ public class DietsServlet extends FTServlet{
         DietOperation dietsUpdate = objectMapper.readValue(
         		req.getInputStream(), DietOperation.class);
         try {
-        	String token = ServletUtils.getToken(req);
+        	String token = ServletUtils.getToken(req, resp, foodTinder.getTokenLifeTime());
         	boolean status;
         	int newId = 0;
         	if (dietsUpdate.isDelete()) {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Recipe } from "../types/Types";
 
 interface RecipeCardProps {
@@ -11,14 +11,9 @@ interface RecipeCardProps {
 export function RecipeCard({ recipeData, onOpen, onNext } : RecipeCardProps) {
     const navigate = useNavigate();
     const [recipe, setRecipe] = useState(recipeData);
-    const [searchParams, setSearchParams] = useSearchParams();
 
     const requestLogin = () => {
-        navigate(`/login?redirect=/recipes?in_ingr=${searchParams.get("include_ingredients") || ""}` +
-                                        `&ex_ingr=${searchParams.get("exclude_ingredients") || ""}` + 
-                                        `&in_tag=${searchParams.get("include_tags") || ""}` + 
-                                        `&ex_tag=${searchParams.get("exclude_tags") || ""}` +
-                                        `&tempered=1`);
+        navigate(`/login?redirect=/recipes`);
     };
 
     const temperRecipe = async () => {
@@ -44,10 +39,6 @@ export function RecipeCard({ recipeData, onOpen, onNext } : RecipeCardProps) {
 
     const toggleFavorite = async () => {
         if (!recipe.favorite) {
-            if (document.cookie.match("(^|;)\\s*token\\s*=\\s*([^;]+)") === null) {
-                requestLogin();
-                return;
-            }
             const requestOptions = {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

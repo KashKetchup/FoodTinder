@@ -44,7 +44,7 @@ export function Navigation() {
           <span>Рационы</span>
         </button>
 
-        {document.cookie.match("(^|;)\\s*token\\s*=\\s*([^;]+)") !== null ? (<button 
+        {document.cookie.match("(^|;)\\s*login\\s*=\\s*([^;]+)") !== null ? (<button 
           className={`nav-btn ${location.pathname === '/profile' ? 'active' : ''}`} 
           onClick={() => handleNavClick('/profile')}
         >

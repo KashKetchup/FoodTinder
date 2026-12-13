@@ -135,6 +135,27 @@ public class DatabaseService {
 			""";
 	
 	/**
+	 * Запрос получения ингредиентов, исключённых пользователем
+	 */
+	private static final String QUERY_GET_USERS_INC_INGREDIENTS = """
+			SELECT i.id
+				,i.name
+			FROM included_users_ingredients incui
+				INNER JOIN ingredients i ON i.id = incui.ingredient_id
+			WHERE incui.user_id = ?
+			""";
+	
+	/**
+	 * Запрос получения тегов, исключённых пользователем
+	 */
+	private static final String QUERY_GET_USERS_INC_TAGS = """
+			SELECT t.*
+			FROM included_users_tags incut
+				INNER JOIN tags t ON t.id = incut.tag_id
+			WHERE incut.user_id = ?
+			""";
+	
+	/**
 	 * Запрос удаления тегов, исключённых пользователем
 	 */
 	private static final String QUERY_DELETE_USERS_EXC_INGS = """
@@ -151,6 +172,22 @@ public class DatabaseService {
 			""";
 	
 	/**
+	 * Запрос удаления тегов, исключённых пользователем
+	 */
+	private static final String QUERY_DELETE_USERS_INC_INGS = """
+			DELETE FROM included_users_ingredients
+			WHERE user_id = ?;
+			""";
+	
+	/**
+	 * Запрос удаления тегов, исключённых пользователем
+	 */
+	private static final String QUERY_DELETE_USERS_INC_TAGS = """
+			DELETE FROM included_users_tags
+			WHERE user_id = ?;
+			""";
+	
+	/**
 	 * Запрос установки ингредиентов, исключённых пользователем
 	 */
 	private static final String QUERY_SET_USERS_EXC_INGREDIENTS = """
@@ -163,6 +200,22 @@ public class DatabaseService {
 	 */
 	private static final String QUERY_SET_USERS_EXC_TAGS = """
 			INSERT OR IGNORE INTO excluded_users_tags(user_id, tag_id)
+			VALUES %s;
+			""";
+	
+	/**
+	 * Запрос установки ингредиентов, исключённых пользователем
+	 */
+	private static final String QUERY_SET_USERS_INC_INGREDIENTS = """
+			INSERT OR IGNORE INTO included_users_ingredients(user_id, ingredient_id)
+			VALUES %s;
+			""";
+	
+	/**
+	 * Запрос установки тегов, исключённых пользователем
+	 */
+	private static final String QUERY_SET_USERS_INC_TAGS = """
+			INSERT OR IGNORE INTO included_users_tags(user_id, tag_id)
 			VALUES %s;
 			""";
 
@@ -332,14 +385,16 @@ public class DatabaseService {
 			""";
 
 	private static final String QUERY_CREATE_DIET = """
-			BEGIN TRANSACTION;
 			INSERT INTO diets (id, user_id, diet_name, days_count, meals_names) 
-						VALUES (?, ?, ?, ?, ?)
-						ON CONFLICT(id) DO 
-						UPDATE SET diet_name = excluded.diet_name,
-						    days_count = excluded.days_count,
-						    meals_names = excluded.meals_names
-						WHERE diets.user_id = excluded.user_id;
+			VALUES (?, ?, ?, ?, ?)
+			ON CONFLICT(id) DO 
+			UPDATE SET diet_name = excluded.diet_name,
+			    days_count = excluded.days_count,
+			    meals_names = excluded.meals_names
+			WHERE diets.user_id = excluded.user_id;
+			""";
+	
+	private static final String QUERY_DELETE_DIET_OVERFLOW_RECIPES = """
 			DELETE FROM diets_recipes
 			WHERE EXISTS (
 				SELECT *
@@ -347,7 +402,6 @@ public class DatabaseService {
 				WHERE id = ?
 					AND user_id = ?)
 				AND day_number > ? - 1;
-			COMMIT;
 			""";
 
 	private static final String QUERY_DELETE_DIET = """
@@ -785,6 +839,14 @@ public class DatabaseService {
 		if (newProfile.excIngs().size() > 0) {
 			queryUpdateUserExcIngsInDB(userId, newProfile.excIngs());
 		}
+		queryDeleteUserIncTagsFromDB(userId);
+		if (newProfile.incTags().size() > 0) {
+			queryUpdateUserIncTagsInDB(userId, newProfile.incTags());
+		}
+		queryDeleteUserIncIngsFromDB(userId);
+		if (newProfile.incIngs().size() > 0) {
+			queryUpdateUserIncIngsInDB(userId, newProfile.incIngs());
+		}		
 	}
 
 	/**
@@ -912,6 +974,44 @@ public class DatabaseService {
 		}
 	}
 	
+	/**
+	 * Получить теги, исключённые пользователем
+	 * @param userId
+	 * @return
+	 * @throws DBException
+	 */
+	public Set<FoodTag> getUsersIncludedTags(int userId) throws DBException {
+		CachedRowSet res = queryUsersIncTagsFromDB(userId);
+		try {
+			Set<FoodTag> excTags = new HashSet<FoodTag>();
+			while (res.next()) {
+				excTags.add(getTagFromResult(res));
+			}
+			return Set.copyOf(excTags);
+		} catch (SQLException e) {
+			throw new DBException("Error during data reading: " + e.getMessage());
+		}
+	}
+
+	/**
+	 * Получить ингредиенты, исключённые пользователем
+	 * @param userId
+	 * @return
+	 * @throws DBException
+	 */
+	public Set<FoodTag> getUsersIncludedIngredients(int userId) throws DBException {
+		CachedRowSet res = queryUsersIncIngsFromDB(userId);
+		try {
+			Set<FoodTag> excIngs = new HashSet<FoodTag>();
+			while (res.next()) {
+				excIngs.add(getTagFromResult(res));
+			}
+			return Set.copyOf(excIngs);
+		} catch (SQLException e) {
+			throw new DBException("Error during data reading: " + e.getMessage());
+		}
+	}
+	
 	
 	/**
 	 * Очистить базу данных
@@ -987,7 +1087,9 @@ public class DatabaseService {
 				res.getInt("weight"),
 				res.getString("email"),
 				getUsersExcludedTags(userId),
-				getUsersExcludedIngredients(userId));
+				getUsersExcludedIngredients(userId),
+				getUsersIncludedTags(userId),
+				getUsersIncludedIngredients(userId));
 	}
 	
 	/**
@@ -1149,36 +1251,48 @@ public class DatabaseService {
 	
 	private int queryCreateUserDiet(int dietId, int userId, String name, 
 			int daysCount, String mealsNames) throws DBException {
-		try (Connection conn = m_dataSource.getConnection();
-				PreparedStatement stmt = conn.prepareStatement(QUERY_CREATE_DIET)) {
-			if (dietId <= 0) {
-				stmt.setNull(1, Types.INTEGER);
-			} else {
-				stmt.setInt(1, dietId);
+		try {
+			Connection conn = m_dataSource.getConnection();
+			conn.setAutoCommit(false);
+			try (PreparedStatement stmtUpd = conn.prepareStatement(QUERY_CREATE_DIET);
+					PreparedStatement stmtDel = conn.prepareStatement(QUERY_DELETE_DIET_OVERFLOW_RECIPES)) {
+				if (dietId <= 0) {
+					stmtUpd.setNull(1, Types.INTEGER);
+				} else {
+					stmtUpd.setInt(1, dietId);
+				}
+				stmtUpd.setInt(2, userId);
+				stmtUpd.setString(3, name);
+				stmtUpd.setInt(4, daysCount);
+				stmtUpd.setString(5, mealsNames);
+				
+				int affectedRows = stmtUpd.executeUpdate();
+				int newId = 0;
+			    if (affectedRows > 0) {
+			    	if (dietId <= 0) {
+				        ResultSet rs = stmtUpd.getGeneratedKeys();
+			            if (rs.next()) {
+			                newId = rs.getInt(1);
+			            }
+						stmtDel.setNull(1, Types.INTEGER);
+			    	} else {
+				    	newId = dietId;
+						stmtDel.setInt(1, dietId);			    		
+			    	}
+					stmtDel.setInt(2, userId);
+					stmtDel.setInt(3, daysCount);
+					stmtDel.executeUpdate();
+			    }
+			    
+			    conn.commit();
+		    	return newId;
+			} catch (SQLException e) {
+				throw new DBException("Couldn't get recipe: " + e.getMessage());
+			} finally {
+				conn.setAutoCommit(true);
 			}
-			stmt.setInt(2, userId);
-			stmt.setString(3, name);
-			stmt.setInt(4, daysCount);
-			stmt.setString(5, mealsNames);
-			if (dietId <= 0) {
-				stmt.setNull(6, Types.INTEGER);
-			} else {
-				stmt.setInt(6, dietId);
-			}
-			stmt.setInt(7, userId);
-			stmt.setInt(8, daysCount);
-			int affectedRows = stmt.executeUpdate();
-
-		    if (affectedRows > 0) {
-		        try (ResultSet rs = stmt.getGeneratedKeys()) {
-		            if (rs.next()) {
-		                return rs.getInt(1);
-		            }
-		        }
-		    }
-	    	return 0;
 		} catch (SQLException e) {
-			throw new DBException("Couldn't get recipe: " + e.getMessage());
+			throw new DBException("Couldn't get recipe: " + e.getMessage());			
 		}
 	}
 
@@ -1473,6 +1587,36 @@ public class DatabaseService {
 	}
 	
 	/**
+	 * Получить теги, исключённые пользователем, из базы данных
+	 */
+	private CachedRowSet queryUsersIncTagsFromDB(int userId) throws DBException {
+		try (Connection conn = m_dataSource.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(QUERY_GET_USERS_INC_TAGS)) {
+			CachedRowSet res = m_factory.createCachedRowSet();
+			stmt.setInt(1, userId);
+			res.populate(stmt.executeQuery());
+			return res;
+		} catch (SQLException e) {
+			throw new DBException("Couldn't get recipe: " + e.getMessage());
+		}
+	}
+	
+	/**
+	 * Получить ингредиенты, исключённые пользователем, из базы данных
+	 */
+	private CachedRowSet queryUsersIncIngsFromDB(int userId) throws DBException {
+		try (Connection conn = m_dataSource.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(QUERY_GET_USERS_INC_INGREDIENTS)) {
+			CachedRowSet res = m_factory.createCachedRowSet();
+			stmt.setInt(1, userId);
+			res.populate(stmt.executeQuery());
+			return res;
+		} catch (SQLException e) {
+			throw new DBException("Couldn't get recipe: " + e.getMessage());
+		}
+	}
+	
+	/**
 	 * Удалить теги, исключённые пользователем, из базы данных
 	 */
 	private void queryDeleteUserExcTagsFromDB(int userId) throws DBException {
@@ -1491,6 +1635,32 @@ public class DatabaseService {
 	private void queryDeleteUserExcIngsFromDB(int userId) throws DBException {
 		try (Connection conn = m_dataSource.getConnection();
 				PreparedStatement stmt = conn.prepareStatement(QUERY_DELETE_USERS_EXC_INGS)) {
+			stmt.setInt(1, userId);
+			stmt.executeUpdate();
+		} catch (SQLException e) {
+			throw new DBException("Couldn't get recipe: " + e.getMessage());
+		}
+	}
+	
+	/**
+	 * Удалить теги, исключённые пользователем, из базы данных
+	 */
+	private void queryDeleteUserIncTagsFromDB(int userId) throws DBException {
+		try (Connection conn = m_dataSource.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(QUERY_DELETE_USERS_INC_TAGS)) {
+			stmt.setInt(1, userId);
+			stmt.executeUpdate();
+		} catch (SQLException e) {
+			throw new DBException("Couldn't get recipe: " + e.getMessage());
+		}
+	}
+	
+	/**
+	 * Удалить ингредиенты, исключённые пользователем, из базы данных
+	 */
+	private void queryDeleteUserIncIngsFromDB(int userId) throws DBException {
+		try (Connection conn = m_dataSource.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(QUERY_DELETE_USERS_INC_INGS)) {
 			stmt.setInt(1, userId);
 			stmt.executeUpdate();
 		} catch (SQLException e) {
@@ -1527,6 +1697,44 @@ public class DatabaseService {
 								StringUtils.repeat("(?, ?)", ", ", excIngs.size())))) {
 			int index = 1;
 			for (int excTagId : (excIngs.stream().map(tag -> tag.id()).toList())) {
+				stmt.setInt(index++, userId);
+				stmt.setInt(index++, excTagId);
+			}
+			stmt.executeUpdate();
+		} catch (SQLException e) {
+			throw new DBException("Couldn't get recipe: " + e.getMessage());
+		}
+	}
+	
+	/**
+	 * Обновить теги, исключённые пользователем, в базе данных
+	 */
+	private void queryUpdateUserIncTagsInDB(int userId, Set<FoodTag> incTags) throws DBException {
+		try (Connection conn = m_dataSource.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(
+						QUERY_SET_USERS_INC_TAGS.formatted(
+								StringUtils.repeat("(?, ?)", ", ", incTags.size())))) {
+			int index = 1;
+			for (int excTagId : (incTags.stream().map(tag -> tag.id()).toList())) {
+				stmt.setInt(index++, userId);
+				stmt.setInt(index++, excTagId);
+			}
+			stmt.executeUpdate();
+		} catch (SQLException e) {
+			throw new DBException("Couldn't get recipe: " + e.getMessage());
+		}
+	}
+	
+	/**
+	 * Обновить ингредиенты, исключённые пользователем, в базе данных
+	 */
+	private void queryUpdateUserIncIngsInDB(int userId, Set<FoodTag> incIngs) throws DBException {
+		try (Connection conn = m_dataSource.getConnection();
+				PreparedStatement stmt = conn.prepareStatement(
+						QUERY_SET_USERS_INC_INGREDIENTS.formatted(
+								StringUtils.repeat("(?, ?)", ", ", incIngs.size())))) {
+			int index = 1;
+			for (int excTagId : (incIngs.stream().map(tag -> tag.id()).toList())) {
 				stmt.setInt(index++, userId);
 				stmt.setInt(index++, excTagId);
 			}

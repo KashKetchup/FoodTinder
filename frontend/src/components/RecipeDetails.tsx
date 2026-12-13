@@ -1,5 +1,4 @@
 import { Recipe } from '../types/Types'
-import { Navigation } from '../components/Navigation.tsx';
 
 interface RecipeDetailsProps {
     recipe: Recipe;

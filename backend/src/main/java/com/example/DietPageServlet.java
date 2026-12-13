@@ -36,7 +36,7 @@ public class DietPageServlet extends FTServlet{
         PrintWriter out = resp.getWriter();
 
         try {
-            String token = ServletUtils.getToken(req);
+            String token = ServletUtils.getToken(req, resp, foodTinder.getTokenLifeTime());
             int dietId = NumberUtils.toInt(req.getParameter("id"), 0);
         	Diet diet = foodTinder.getDiet(token, dietId);
         	if (diet == null) {
@@ -80,7 +80,7 @@ public class DietPageServlet extends FTServlet{
         DietUpdate periodUpdate = periodDietUpdate.dietUpdate();
         boolean isDelete = periodDietUpdate.isDelete();
         try {
-        	String token = ServletUtils.getToken(req);
+        	String token = ServletUtils.getToken(req, resp, foodTinder.getTokenLifeTime());
             if (foodTinder.updateDiet(token, newMealsNames, periodUpdate, isDelete)) {
                 out.print("{\"state_flag\": 1, \"update_flag\": 1}");
             } else {

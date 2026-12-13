@@ -44,10 +44,6 @@ export default function DietsScreen() {
   };
 
   useEffect(() => {
-    if (document.cookie.match("(^|;)\\s*token\\s*=\\s*([^;]+)") === null) {
-        requestLogin();
-        return;
-    }
     loadData();
   }, []);
 
@@ -60,28 +56,26 @@ export default function DietsScreen() {
   }
 
   const addDiet = (dietInfo: DietInfo) => {
-    if (dietInfo.id === 0) {
-        setDietsInfo((oldsInfo) => {
-          if (oldsInfo === undefined) {
-            return [dietInfo];
-          }
-          return [...oldsInfo, dietInfo]
-        });
+    const editIndex = dietsInfo.findIndex((info) => info.id === dietInfo.id);
+    if (editIndex === -1) {
+      setDietsInfo((oldsInfo) => {
+        if (oldsInfo === undefined) {
+          return [dietInfo];
+        }
+        return [...oldsInfo, dietInfo]
+      });
     } else {
-      const editIndex = dietsInfo.findIndex((info) => info.id === dietInfo.id);
-      if (editIndex !== -1) {
-        setDietsInfo((oldsInfo) => {
-          if (oldsInfo === undefined) {
-            return [dietInfo];
+      setDietsInfo((oldsInfo) => {
+        if (oldsInfo === undefined) {
+          return [dietInfo];
+        }
+        return oldsInfo.map((info, index) => {
+          if (index !== editIndex) {
+            return info;
           }
-          return oldsInfo.map((info, index) => {
-            if (index !== editIndex) {
-              return info;
-            }
-            return dietInfo;
-          })
-        });
-      }
+          return dietInfo;
+        })
+      });
     }
   };
 
@@ -94,7 +88,7 @@ export default function DietsScreen() {
     })
   }
 
-  const handleMealsUpdate = (meals: string) => {
+  const handleMealsUpdate = (meals: string[]) => {
     if (openedDiet !== null) {
       const newDietInfo = {
         ...openedDiet,

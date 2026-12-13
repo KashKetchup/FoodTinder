@@ -66,9 +66,13 @@ public class LoginServlet extends FTServlet{
         String c_challenge = loginRequest.clientChallenge();
         try {
             if (foodTinder.checkPass(login, h_password, s_challenge, c_challenge)) {
+                Cookie loginCookie = new Cookie("login", "1");
                 Cookie tokenCookie = new Cookie("token", h_password);
+                loginCookie.setMaxAge(foodTinder.getTokenLifeTime());
                 tokenCookie.setMaxAge(foodTinder.getTokenLifeTime());
+                loginCookie.setPath("/");
                 tokenCookie.setPath("/");
+                resp.addCookie(loginCookie);
                 resp.addCookie(tokenCookie);
                 out.print("{\"state_flag\": 1, \"enter_flag\": 1}");
             } else {

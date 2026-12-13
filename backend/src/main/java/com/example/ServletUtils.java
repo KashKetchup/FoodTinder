@@ -10,9 +10,11 @@ import org.apache.commons.lang3.StringUtils;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import tinderBack.Diet;
 import tinderBack.DietInfo;
 import tinderBack.FoodTag;
+import tinderBack.FoodTinder;
 import tinderBack.Ingredient;
 import tinderBack.Recipe;
 import tinderBack.Profile;
@@ -136,7 +138,9 @@ public class ServletUtils {
 	            ", \"weight\": %d" +
 	            ", \"email\": \"%s\"" +
 	            ", \"excTags\": %s" + 
-	            ", \"excIngs\": %s}",
+	            ", \"excIngs\": %s" +
+	            ", \"incTags\": %s" + 
+	            ", \"incIngs\": %s}",
 	            profile.name(), profile.birthday(),
 	            profile.gender(), profile.height(),
 	            profile.weight(), profile.email(),
@@ -149,6 +153,18 @@ public class ServletUtils {
 	            StringUtils.join(
 	            		'[', 
 	            		profile.excIngs().stream().map(
+	            				ingredient -> convertTagToJSON(ingredient))
+	            			.collect(Collectors.joining(", ")), 
+	            		']'),
+	            StringUtils.join(
+	            		'[', 
+	            		profile.incTags().stream().map(
+	            				tag -> convertTagToJSON(tag))
+	            			.collect(Collectors.joining(", ")), 
+	            		']'),
+	            StringUtils.join(
+	            		'[', 
+	            		profile.incIngs().stream().map(
 	            				ingredient -> convertTagToJSON(ingredient))
 	            			.collect(Collectors.joining(", ")), 
 	            		']'));
@@ -165,7 +181,8 @@ public class ServletUtils {
     //     return null;
     // }
 
-    public static String getToken(HttpServletRequest req) {
+    public static String getToken(HttpServletRequest req, 
+    		HttpServletResponse resp, int tokenLifeTime) {
         Cookie[] cookies = req.getCookies();
         if (cookies != null) {
             for (Cookie cookie : cookies) {
@@ -174,12 +191,13 @@ public class ServletUtils {
                 }
             }
         }
-        return null;
-    }
-
-    public static String freeTokenForEveryone() {
         byte[] randomBytes = new byte[32];
         SECURE_RANDOM.nextBytes(randomBytes);
-        return BASE64_URL_ENCODER.encodeToString(randomBytes);
+        String token = BASE64_URL_ENCODER.encodeToString(randomBytes);
+        Cookie tokenCookie = new Cookie("token", token);
+        tokenCookie.setMaxAge(tokenLifeTime);
+        tokenCookie.setPath("/");
+        resp.addCookie(tokenCookie);
+        return token;
     }
 }

@@ -48,13 +48,6 @@ export function FavoriteRecipesList({
     const requestLogin = () => {
       navigate("/login?redirect=/favorites");
     };
-      
-    useEffect(() => {
-      if (document.cookie.match("(^|;)\\s*token\\s*=\\s*([^;]+)") === null) {
-          requestLogin();
-          return;
-      }
-    });
 
   return (
         <div>

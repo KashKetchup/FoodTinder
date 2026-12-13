@@ -15,10 +15,6 @@ export function RecipeLikeButton({ recipeData, origin } : RecipeItemListProps) {
     };
 
     const toggleFavorite = async () => {
-        if (document.cookie.match("(^|;)\\s*token\\s*=\\s*([^;]+)") === null) {
-            requestLogin();
-            return;
-        }
         const requestOptions = {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },

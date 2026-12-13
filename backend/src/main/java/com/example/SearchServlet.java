@@ -33,15 +33,7 @@ public class SearchServlet extends FTServlet {
         PrintWriter out = resp.getWriter();
 
         try {
-            String token = ServletUtils.getToken(req);
-            if (token.equals(null)) {
-                token = ServletUtils.freeTokenForEveryone();
-                Cookie tokenCookie = new Cookie("token", token);
-                tokenCookie.setMaxAge(foodTinder.getTokenLifeTime());
-                tokenCookie.setPath("/");
-                resp.addCookie(tokenCookie);
-            }
-
+            String token = ServletUtils.getToken(req, resp, foodTinder.getTokenLifeTime());
 
             List<FoodTag> tags = (List<FoodTag>)foodTinder.getAllTags();
             List<Ingredient> ingr = (List<Ingredient>)foodTinder.getAllIngredients();

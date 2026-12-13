@@ -63,10 +63,6 @@ export function DietsCard({ name, id, startMeals,
   };
 
   useEffect(() => {
-    if (document.cookie.match("(^|;)\\s*token\\s*=\\s*([^;]+)") === null) {
-        requestLogin();
-        return;
-    }
     loadData();
   }, []);
 

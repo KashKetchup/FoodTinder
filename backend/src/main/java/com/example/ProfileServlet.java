@@ -25,14 +25,15 @@ public class ProfileServlet extends FTServlet {
 
         PrintWriter out = resp.getWriter();
         try {
-            String token = ServletUtils.getToken(req);
+            String token = ServletUtils.getToken(req, resp, foodTinder.getTokenLifeTime());
             
             Profile profile = foodTinder.getProfile(token);
             
-            if (profile.equals(null)) {
-            	out.print("{\"state_flag\": 1}");
+            if (profile == null) {
+            	out.print("{\"state_flag\": 1, \"access_flag\": 0}");
             } else {
-            	out.print(ServletUtils.convertProfileToJSON(profile));
+            	out.print("{\"state_flag\": 1, \"access_flag\": 1, \"profile\": %s}".formatted(
+            			ServletUtils.convertProfileToJSON(profile)));
             }
             out.flush();
 
@@ -57,7 +58,7 @@ public class ProfileServlet extends FTServlet {
         objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
         try {
-            String token = ServletUtils.getToken(req);
+            String token = ServletUtils.getToken(req, resp, foodTinder.getTokenLifeTime());
 
             Profile updateProfile = objectMapper.readValue(req.getInputStream(), Profile.class);
             boolean result = foodTinder.updateProfile(token, updateProfile);

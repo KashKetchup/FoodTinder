@@ -110,8 +110,7 @@ public class FoodTinder {
         try {
             int uid = m_dbService.checkToken(token);
             if (uid != 0) {
-                Profile profile = m_dbService.getProfile(uid);
-                return profile;
+                return m_dbService.getProfile(uid);
             } else {
                 return null;
             }

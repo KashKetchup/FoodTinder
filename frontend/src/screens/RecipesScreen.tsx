@@ -1,26 +1,31 @@
-import { useState , useEffect} from "react";
-import { useSearchParams } from 'react-router-dom';
+import { useState } from "react";
 import './RecipesScreen.css';
 import { Filters } from '../components/Filters';
 import { RecipeDetails } from '../components/RecipeDetails';
 import { RecipesList } from "../components/RecipesList";
 import { RecipesCards } from "../components/RecipesCards";
 import { Navigation } from "../components/Navigation";
-import { Recipe } from '../types/Types.tsx';
+import { FiltersValues, Recipe } from '../types/Types.tsx';
 
 export default function RecipesScreen() {
+    const emptyFilters = {
+        incIngs: [],
+        excIngs: [],
+        incTags: [],
+        excTags: [],
+    };
     const [mode, setMode] = useState(true);
     const [openedRecipe, setOpenedRecipe] = useState<Recipe | null>(null);
     const [filterOpen, setFilterOpen] = useState(false);
     const [recipes, setRecipes] = useState<Recipe[]>([]);
     const [hasMore, setHasMore] = useState(true);
-    const [searchParams, setSearchParams] = useSearchParams();
+    const [filters, setFilters] = useState<FiltersValues>(emptyFilters);
 
-    const fetchRecipes = async (offset: number) => {
-        return fetch(`/backend/recipes?in_ingr=${searchParams.get("include_ingredients") || ""}` +
-                                    `&ex_ingr=${searchParams.get("exclude_ingredients") || ""}` + 
-                                    `&in_tag=${searchParams.get("include_tags") || ""}` + 
-                                    `&ex_tag=${searchParams.get("exclude_tags") || ""}` +
+    const fetchRecipes = async (offset: number, newFilters: FiltersValues) => {
+        return fetch(`/backend/recipes?in_ingr=${newFilters.incIngs.map((tag) => tag.id).join(',')}` +
+                                    `&ex_ingr=${newFilters.excIngs.map((tag) => tag.id).join(',')}` + 
+                                    `&in_tag=${newFilters.incTags.map((tag) => tag.id).join(',')}` + 
+                                    `&ex_tag=${newFilters.excTags.map((tag) => tag.id).join(',')}` +
                                     `&from=${offset}` +
                                     `&tempered=${mode ? 1 : 0}`)
             .then((response) => {
@@ -31,9 +36,9 @@ export default function RecipesScreen() {
             });
     };
 
-    const loadData = async (offset: number) => {
+    const loadData = async (offset: number, newFilters: FiltersValues) => {
         try {
-            const newRecipes: Recipe[] = await fetchRecipes(offset);
+            const newRecipes: Recipe[] = await fetchRecipes(offset, newFilters);
             setHasMore(newRecipes.length === 5);
             if (mode) {
               setRecipes(newRecipes);
@@ -44,10 +49,25 @@ export default function RecipesScreen() {
             console.error('Ошибка загрузки рецептов: ', error);
         }
     };
-      
-    useEffect(() => {
-        setRecipes([]);
-    }, [mode]);
+
+    const clearFilters = () => {
+      setFilters(emptyFilters);
+      setHasMore(false);
+      setRecipes([]);
+      loadData(0, emptyFilters);
+    };
+
+    const applyFilters = (newFilters: FiltersValues) => {
+      setFilters(newFilters);
+      setHasMore(false);
+      setRecipes([]);
+      loadData(0, newFilters);
+      setFilterOpen(false);
+    };
+
+    const loadMore = (from: number) => {
+      loadData(from, filters);
+    };
 
     return (
       <div className="container">
@@ -60,30 +80,34 @@ export default function RecipesScreen() {
           )}
           {filterOpen && (
             <Filters 
-              onApply={() => {
-                setFilterOpen(false);
-                loadData(0);
-              }} />
+              filters={filters}
+              onApply={applyFilters} />
           )}
           <button 
-            onClick={() => setMode(!mode)}>
+            onClick={() => {
+              setHasMore(true);
+              setRecipes([]);
+              setMode(!mode);}}>
             Показать {mode ? "списком" : "карточками"}
           </button>
           <button className="btn-filter" onClick={() => setFilterOpen(true)}>
             Фильтры
           </button>
+          <button className="btn-clear-filters" onClick={clearFilters}>
+            Очистить фильтры
+          </button>
           {mode ? 
             (<RecipesCards 
               recipes={recipes}
               hasMore={hasMore}
-              needMore={loadData}
+              needMore={loadMore}
               onRecipeOpen={(recipe: Recipe) => setOpenedRecipe(recipe)} />) : 
             (<RecipesList 
               recipes={recipes}
               hasMore={hasMore}
               showLikeButton={true}
               noRecipesMessage="Нет рецептов, удовлетворяющих фильтрам"
-              needMore={loadData}
+              needMore={loadMore}
               onRecipeClick={(recipe: Recipe) => setOpenedRecipe(recipe)}/>)}
           </main>
         <Navigation />

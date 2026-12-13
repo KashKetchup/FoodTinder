@@ -24,7 +24,7 @@ public class FavoriteServlet extends FTServlet {
 
         PrintWriter out = resp.getWriter();
         try {
-            String token = ServletUtils.getToken(req);
+            String token = ServletUtils.getToken(req, resp, foodTinder.getTokenLifeTime());
             int offset = NumberUtils.toInt(req.getParameter("from"), 0);
             
             List<Recipe> favoriteRecipes = foodTinder.getFavorite(token, offset);

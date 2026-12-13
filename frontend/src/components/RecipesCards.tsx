@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import type { Recipe } from '../types/Types.tsx';
 import '../screens/RecipesScreen.css';
 import { RecipeCard } from './RecipeCard.tsx';
-import { useSearchParams } from 'react-router-dom';
 
 interface RecipesCardsProps {
     recipes: Recipe[];
@@ -13,7 +12,6 @@ interface RecipesCardsProps {
 
 export function RecipesCards({ recipes, hasMore, needMore, onRecipeOpen }: RecipesCardsProps) {
     const [recipeIndex, setRecipeIndex] = useState(0);
-    const [searchParams, setSearchParams] = useSearchParams();
 
     const resetTempered = async () => {
         const requestOptions = {

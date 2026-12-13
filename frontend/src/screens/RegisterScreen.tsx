@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { sha256 } from 'js-sha256';
 import { Navigation } from '../components/Navigation.tsx';
@@ -73,8 +73,7 @@ export default function RegisterScreen() {
           return;
         }
         const saltedPass = sha256(password + serverData.salt);
-        //TODO
-        const clientChallenge = "abcdefghijklmnopqrstuvwxyz012345";
+        const clientChallenge = sha256(Math.random().toString(36));
         const passHash = sha256(saltedPass + clientChallenge + serverData.challenge);
         const requestOptions = {
             method: 'POST',

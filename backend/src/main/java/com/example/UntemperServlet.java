@@ -7,7 +7,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import tinderBack.FTException;
-import tinderBack.TokenAccessException;
 import tomcatIntegration.FTServlet;
 
 public class UntemperServlet extends FTServlet {
@@ -19,7 +18,8 @@ public class UntemperServlet extends FTServlet {
         PrintWriter out = resp.getWriter();
 
         try {
-            String token = ServletUtils.getToken(req);
+            String token = ServletUtils.getToken(req, resp, foodTinder.getTokenLifeTime());
+            
             boolean result = foodTinder.untemperRecipes(token);
             if (result) {
                 out.print("{\"state_flag\": 1, \"untemper_flag\": 1}");

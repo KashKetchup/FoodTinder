@@ -37,14 +37,7 @@ public class RecipeServlet extends FTServlet{
         PrintWriter out = resp.getWriter();
 
         try {
-            String token = ServletUtils.getToken(req);
-            if (token.equals(null)) {
-                token = ServletUtils.freeTokenForEveryone();
-                Cookie tokenCookie = new Cookie("token", token);
-                tokenCookie.setMaxAge(foodTinder.getTokenLifeTime());
-                tokenCookie.setPath("/");
-                resp.addCookie(tokenCookie);
-            }
+            String token = ServletUtils.getToken(req, resp, foodTinder.getTokenLifeTime());
             
             Set<Integer> includeIngredient = parseNumbers(req.getParameter("in_ingr"));
             Set<Integer> includeTag = parseNumbers(req.getParameter("in_tag"));

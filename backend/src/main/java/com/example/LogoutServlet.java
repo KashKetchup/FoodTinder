@@ -24,11 +24,15 @@ public class LogoutServlet extends FTServlet{
 
         PrintWriter out = resp.getWriter();
         try {
-            String token = ServletUtils.getToken(req);
+            String token = ServletUtils.getToken(req, resp, foodTinder.getTokenLifeTime());
             if (foodTinder.logout(token)) {
+                Cookie loginCookie = new Cookie("login", "");
                 Cookie tokenCookie = new Cookie("token", "");
+                loginCookie.setMaxAge(0);
                 tokenCookie.setMaxAge(0);
+                loginCookie.setPath("/");
                 tokenCookie.setPath("/");
+                resp.addCookie(loginCookie);
                 resp.addCookie(tokenCookie);
                 out.print("{\"state_flag\": 1, \"exit_flag\": 1}");
             } else {

@@ -7,6 +7,8 @@ export interface Profile {
   email: string;
   excTags: Tag[];
   excIngs: Tag[];
+  incTags: Tag[];
+  incIngs: Tag[];
 }
 
 export interface Diet {
@@ -56,3 +58,9 @@ export interface InstructionStep {
     photo: string;
 }
 
+export interface FiltersValues {
+    incIngs: Tag[],
+    incTags: Tag[],
+    excIngs: Tag[],
+    excTags: Tag[],
+}

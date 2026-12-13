@@ -1,22 +1,20 @@
 import { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
-import { Tag } from "../types/Types.tsx";
+import { FiltersValues, Tag } from "../types/Types.tsx";
 import { AutocompleteInput } from "./AutocompleteInput";
 
 interface FiltersProps {
-    onApply: () => void;
+    filters: FiltersValues,
+    onApply: (newFilters: FiltersValues) => void;
 }
 
-export function Filters({ onApply } : FiltersProps) {
-    const [searchParams, setSearchParams] = useSearchParams();
-
+export function Filters({ filters, onApply } : FiltersProps) {
     const [allIngs, setAllIngs] = useState<Tag[]>([]);
     const [allTags, setAllTags] = useState<Tag[]>([]);
 
-    const [incTags, setIncTags] = useState<Tag[]>([]);
-    const [excTags, setExcTags] = useState<Tag[]>([]);
-    const [incIngs, setIncIngs] = useState<Tag[]>([]);
-    const [excIngs, setExcIngs] = useState<Tag[]>([]);
+    const [incTags, setIncTags] = useState<Tag[]>(filters.incTags);
+    const [excTags, setExcTags] = useState<Tag[]>(filters.excTags);
+    const [incIngs, setIncIngs] = useState<Tag[]>(filters.incIngs);
+    const [excIngs, setExcIngs] = useState<Tag[]>(filters.excIngs);
 
     const allList = [{
                 tagsList: incTags, 
@@ -41,7 +39,7 @@ export function Filters({ onApply } : FiltersProps) {
             }];
 
     const handleClearAll = () => {
-        setSearchParams({});
+        allList.forEach((tagsList) => tagsList.update([]));
     };
 
     const addTag = (tagToAdd: Tag, listToAdd: Tag[]) => {
@@ -53,20 +51,6 @@ export function Filters({ onApply } : FiltersProps) {
         allList.find((elem) => elem.tagsList === listToRemove)?.update(
             (oldList) => oldList.filter((tag) => tag !== tagToRemove));
     };
-
-    useEffect(() => {
-        setSearchParams((prevParams) => {
-            allList.forEach((elem) => {
-                if (elem.tagsList.length === 0) {
-                    prevParams.delete(elem.paramName);
-                } else {
-                    prevParams.set(elem.paramName, 
-                        elem.tagsList.map((tag) => tag.id).join(','));
-                }
-              });
-            return prevParams;
-        });
-    }, [incTags, excTags, incIngs, excIngs])
     
     useEffect(() => {
         fetch("/backend/search")
@@ -75,14 +59,6 @@ export function Filters({ onApply } : FiltersProps) {
                 setAllIngs(data.ingredients);
                 setAllTags(data.tags)
             });
-        allList.forEach((elem) => {
-            const tags = searchParams.get(elem.paramName);
-            if (tags) {
-                const ids: number[] = tags.split(',').map((str) => str.trim())
-                    .filter((str) => str !== '').map(Number).filter((id) => !Number.isNaN(id));
-                elem.update(elem.allTagsList.filter((tag) => ids.includes(tag.id)))
-            }
-        });
     }, []);
 
     return (
@@ -141,7 +117,12 @@ export function Filters({ onApply } : FiltersProps) {
                 🗑️ Очистить всё
                 </button>
                 
-                <button className="btn-search" onClick={onApply}>
+                <button className="btn-search" onClick={() => onApply({
+                    incIngs: [...incIngs],
+                    excIngs: [...excIngs],
+                    incTags: [...incTags],
+                    excTags: [...excTags]
+                })}>
                 🔍 Поиск рецептов
                 </button>
             </div>

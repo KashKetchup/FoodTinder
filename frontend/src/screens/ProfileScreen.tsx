@@ -29,21 +29,29 @@ export default function ProfileScreen() {
     };
 
     useEffect(() => {
-        if (document.cookie.match("(^|;)\\s*token\\s*=\\s*([^;]+)") === null) {
-            requestLogin();
-            return;
-        }
         loadData();
     }, []);
 
     const loadData = async () => {
         try {
             const data = await fetchTagsIngs();
+            if (data.state_flag === 0) {
+                alert("Ошибка сервера");
+                return;
+            }
             setAllIngs(data.ingredients);
             setAllTags(data.tags)
             const profileData = await fetchProfile();
-            setProfile(profileData);
-            setAltProfile(profileData);
+            if (profileData.state_flag === 0) {
+                alert("Ошибка сервера");
+                return;
+            }
+            if (profileData.access_flag === 0) {
+                requestLogin();
+                return;
+            }
+            setProfile(profileData.profile);
+            setAltProfile(profileData.profile);
         } catch (error) {
             console.error('Ошибка загрузки профиля:', error);
         }
@@ -233,8 +241,8 @@ export default function ProfileScreen() {
                     allTagsList={allIngs}
                     tagsList={altProfile.excIngs}
                     defaultTag={null}
-                    sectionTitle="Аллергены (рецепты с ними не будут показаны в поиске)"
-                    sectionDescription="Аллергены"
+                    sectionTitle="Аллергены"
+                    sectionDescription="Рецепты с ними не будут показаны в поиске"
                     inputPlaceholder="Введите ингредиент и нажмите ','"
                     emptyMessage="Нет запрещённых ингредиентов"
                     isBlackList={true}
@@ -245,11 +253,35 @@ export default function ProfileScreen() {
                     allTagsList={allTags}
                     tagsList={altProfile.excTags}
                     defaultTag={null}
-                    sectionTitle="Запрещённые теги (рецепты с ними не будут показаны в поиске)"
-                    sectionDescription="Запрещённые теги"
+                    sectionTitle="Запрещённые теги"
+                    sectionDescription="Рецепты с ними не будут показаны в поиске"
                     inputPlaceholder="Введите тег и нажмите ','"
                     emptyMessage="Нет запрещённых тегов"
                     isBlackList={true}
+                    onAdd={addTag}
+                    onRemove={removeTag} />
+
+                <AutocompleteInput
+                    allTagsList={allIngs}
+                    tagsList={altProfile.incIngs}
+                    defaultTag={null}
+                    sectionTitle="Обязательные ингредиенты"
+                    sectionDescription="При поиске рецепты будут содержать"
+                    inputPlaceholder="Введите ингредиент и нажмите ','"
+                    emptyMessage="Нет запрещённых ингредиентов"
+                    isBlackList={false}
+                    onAdd={addTag}
+                    onRemove={removeTag} />
+
+                <AutocompleteInput
+                    allTagsList={allTags}
+                    tagsList={altProfile.incTags}
+                    defaultTag={null}
+                    sectionTitle="Обязательные теги"
+                    sectionDescription="При поиске рецепты будут ими отмечены"
+                    inputPlaceholder="Введите тег и нажмите ','"
+                    emptyMessage="Нет запрещённых тегов"
+                    isBlackList={false}
                     onAdd={addTag}
                     onRemove={removeTag} />
 
