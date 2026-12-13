@@ -13,6 +13,7 @@ import tinderBack.Recipe;
 import tinderBack.TokenAccessException;
 import tomcatIntegration.FTServlet;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.math.NumberUtils;
 
 public class FavoriteServlet extends FTServlet {
 	@Override 
@@ -24,8 +25,9 @@ public class FavoriteServlet extends FTServlet {
         PrintWriter out = resp.getWriter();
         try {
             String token = ServletUtils.getToken(req);
+            int offset = NumberUtils.toInt(req.getParameter("from"), 0);
             
-            List<Recipe> favoriteRecipes = foodTinder.getFavorite(token);
+            List<Recipe> favoriteRecipes = foodTinder.getFavorite(token, offset);
 
             String jsonOut = String.format(
             		"{\"state_flag\": 1, \"access_flag\": 1, \"recipes\": %s}", 

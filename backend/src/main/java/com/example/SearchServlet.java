@@ -32,26 +32,20 @@ public class SearchServlet extends FTServlet {
         PrintWriter out = resp.getWriter();
 
         try {
-            List<FoodTag> tags = (List<FoodTag>)foodTinder.getAllTags();
-            List<Ingredient> ingr = (List<Ingredient>)foodTinder.getAllIngredients(); 
+            List<FoodTag> tags = foodTinder.getAllTags();
+            List<Ingredient> ingr = foodTinder.getAllIngredients(); 
 
             String strTagList = "\"tags\": " + StringUtils.join('[', 
-				tags.stream().map(tag -> String.format(
-                    "{\"id\": %d" + 
-                    ", \"title\": \"%s\"}",
-                    tag.id(), tag.name()))
+				tags.stream().map(tag -> ServletUtils.convertTagToJSON(tag))
 				.collect(Collectors.joining(", ")), ']');
 
             String strIngrList = "\"ingredients\": " + StringUtils.join('[', 
-				ingr.stream().map(ingredient -> String.format(
-                    "{\"id\": %d" + 
-                    ", \"title\": \"%s\"}",
-                    ingredient.id(), ingredient.name()))
+				ingr.stream().map(ingredient -> 
+					ServletUtils.convertIngredientAsTagToJSON(ingredient))
 				.collect(Collectors.joining(", ")), ']');
 
             out.print("{\"state_flag\": 1," + strTagList + ", " + strIngrList + "}");
-            out.flush();
-            
+            out.flush();            
 
         } catch (FTException e) {
             System.out.println("\nSearchServlet: Error while accessing to FoodTinder:\n" + e.getMessage());

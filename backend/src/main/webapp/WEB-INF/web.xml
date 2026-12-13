@@ -8,16 +8,6 @@
     <response-character-encoding>UTF-8</response-character-encoding>
 
     <servlet>
-        <servlet-name>recipePage</servlet-name>
-        <servlet-class>com.example.RecipePageServlet</servlet-class>
-    </servlet>
-    <servlet-mapping>
-        <servlet-name>recipePage</servlet-name>
-        <url-pattern>/backend/recipe</url-pattern>
-    </servlet-mapping>
-    
-
-    <servlet>
         <servlet-name>recipes</servlet-name>
         <servlet-class>com.example.RecipeServlet</servlet-class>
     </servlet>
@@ -25,6 +15,15 @@
         <servlet-name>recipes</servlet-name>
         <url-pattern>/backend/recipes</url-pattern>
     </servlet-mapping>	
+
+    <servlet>
+        <servlet-name>search</servlet-name>
+        <servlet-class>com.example.SearchServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>search</servlet-name>
+        <url-pattern>/backend/search</url-pattern>
+    </servlet-mapping>
 
     <servlet>
         <servlet-name>diets</servlet-name>
@@ -35,6 +34,14 @@
         <url-pattern>/backend/diets</url-pattern>
     </servlet-mapping>
 
+    <servlet>
+        <servlet-name>diet</servlet-name>
+        <servlet-class>com.example.DietPageServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>diet</servlet-name>
+        <url-pattern>/backend/diet</url-pattern>
+    </servlet-mapping>
 
     <servlet>
         <servlet-name>register</servlet-name>

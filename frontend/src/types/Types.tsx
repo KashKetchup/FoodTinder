@@ -5,16 +5,19 @@ export interface Profile {
   height: number;
   weight: number;
   email: string;
+  excTags: Tag[];
+  excIngs: Tag[];
 }
 
 export interface Diet {
   dayDiets: Record<string, Recipe[]>[];
 }
 
-export interface Period {
-  id: string;
-  title: string;
-  diet: Diet;
+export interface DietInfo {
+  id: number;
+  name: string;
+  daysCount: number;
+  mealsNames: string[];
 }
 
 export interface Recipe {
@@ -29,7 +32,7 @@ export interface Recipe {
   fats: number;
   carbs: number;
   difficulty: number;
-  instruction: string;
+  instruction: InstructionStep[];
   ingredients: Ingredient[];
   tags: Tag[];
   favorite: boolean;
@@ -45,5 +48,11 @@ export interface Ingredient {
     title: string;
     amount: number;
     measure: string;
+}
+
+export interface InstructionStep {
+    title: string;
+    text: string;
+    photo: string;
 }
 

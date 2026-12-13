@@ -1,4 +1,4 @@
 package tinderBack;
 
-public record PeriodUpdate(int period, int day, 
+public record DietUpdate(int dietId, int dayNumber, 
 		String mealName, int recipeId) {}

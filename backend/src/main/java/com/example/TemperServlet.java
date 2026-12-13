@@ -29,13 +29,12 @@ public class TemperServlet extends FTServlet {
             
             int recipeId = objectMapper.readValue(req.getInputStream(), 
                 RecipeIdRequest.class).recipeId();
-            if (recipeId >= 0) {
-            
+            if (recipeId >= 0) {            
                 boolean result = foodTinder.temperRecipe(token, recipeId);
                 if (result) {
-                    out.print("{\"state_flag\": 1, \"access_flag\": 1, \"temper_flag\": 1}");
+                    out.print("{\"state_flag\": 1, \"temper_flag\": 1}");
                 } else {
-                    out.print("{\"state_flag\": 1, \"access_flag\": 1, \"temper_flag\": 0}");
+                    out.print("{\"state_flag\": 1, \"temper_flag\": 0}");
                 }
                 
             } else {
@@ -53,8 +52,6 @@ public class TemperServlet extends FTServlet {
                 + iae.getMessage());
             out.print("{\"state_flag\": 0}");
             out.flush();
-        } catch (TokenAccessException tae) {
-            out.print("{\"state_flag\": 1, \"access_flag\": 0}");
         } finally {
             out.close();
         }

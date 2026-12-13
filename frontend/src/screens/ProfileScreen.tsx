@@ -1,23 +1,30 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Navigation } from "../components/Navigation";
-import { Profile } from "../types/Types";
+import { Profile, Tag } from "../types/Types";
+import { AutocompleteInput } from "../components/AutocompleteInput";
 
 export default function ProfileScreen() {
     const navigate = useNavigate();
-    const [loading, setLoading] = useState(true);
     const [profile, setProfile] = useState<Profile>();
     const [altProfile, setAltProfile] = useState<Profile>();
 
+    const [allIngs, setAllIngs] = useState<Tag[]>([]);
+    const [allTags, setAllTags] = useState<Tag[]>([]);
+
     const fetchProfile = async () => {
         return fetch("/backend/profile")
-            .then((response) => {
-            setLoading(false);
-            return response.json();
-            })
+            .then((response) => response.json())
             .catch((error) => {
-            console.error('Ошибка загрузки рецептов:', error);
-            setLoading(false);
+                console.error('Ошибка загрузки профиля:', error);
+            });
+    };
+
+    const fetchTagsIngs = () => {
+        return fetch("/backend/search")
+            .then((res) => res.json())
+            .catch((error) => {
+                console.error('Ошибка загрузки тегов:', error);
             });
     };
 
@@ -31,13 +38,14 @@ export default function ProfileScreen() {
 
     const loadData = async () => {
         try {
-            const data = await fetchProfile();
-            setProfile(data);
-            setAltProfile(data);
+            const data = await fetchTagsIngs();
+            setAllIngs(data.ingredients);
+            setAllTags(data.tags)
+            const profileData = await fetchProfile();
+            setProfile(profileData);
+            setAltProfile(profileData);
         } catch (error) {
-            console.error('Ошибка загрузки рецептов:', error);
-        } finally {
-            setLoading(false);
+            console.error('Ошибка загрузки профиля:', error);
         }
     };
 
@@ -61,6 +69,7 @@ export default function ProfileScreen() {
             alert("Не удалось обновить данные профиля");
             return;
         }
+        setProfile(altProfile);
     };
 
     const logout = async () => {
@@ -80,13 +89,63 @@ export default function ProfileScreen() {
         requestLogin();
     };
 
-    if (loading) {
+    if (profile === undefined || altProfile === undefined) {
         return (
         <div className="loading-container">
             <div className="spinner"></div>
         </div>
         );
     }
+
+    const addTag = (tagToAdd: Tag, listToAdd: Tag[]) => {
+        if (listToAdd === altProfile.excIngs) {
+            setAltProfile((oldProfile) => {
+                if (oldProfile !== undefined) {
+                    return {
+                        ...oldProfile,
+                        excIngs: [
+                            ...oldProfile.excIngs,
+                            tagToAdd
+                        ]}
+                }
+                return oldProfile;
+                });
+        } else {
+            setAltProfile((oldProfile) => {
+                if (oldProfile !== undefined) {
+                    return {
+                        ...oldProfile,
+                        excTags: [
+                            ...oldProfile.excTags,
+                            tagToAdd
+                        ]}
+                }
+                return oldProfile;
+                });
+        }
+    };
+
+    const removeTag = (tagToRemove: Tag, listToRemove: Tag[]) => {
+        if (listToRemove === altProfile.excIngs) {
+            setAltProfile((oldProfile) => {
+                if (oldProfile !== undefined) {
+                    return {
+                        ...oldProfile,
+                        excIngs: oldProfile.excIngs.filter((tag) => tag !== tagToRemove)}
+                    }
+                return oldProfile;
+                });
+        } else {
+            setAltProfile((oldProfile) => {
+                if (oldProfile !== undefined) {
+                    return {
+                        ...oldProfile,
+                        excTags: oldProfile.excTags.filter((tag) => tag !== tagToRemove)}
+                    }
+                return oldProfile;
+                });
+        }
+    };
 
     return (
         <div className="container">
@@ -96,7 +155,7 @@ export default function ProfileScreen() {
             <main className="profile-page">
                 <input id="profile-name"
                     type="text"
-                    value={altProfile?.name || "Пользователь"}
+                    value={altProfile.name}
                     onChange={(e) => setAltProfile((oldProfile) => {
                         if (oldProfile !== undefined) {
                             return {...oldProfile, name: e.target.value};
@@ -105,7 +164,7 @@ export default function ProfileScreen() {
                     })}/>
                 <input id="profile-birthday"
                     type="date"
-                    value={altProfile?.birthday || ""}
+                    value={altProfile.birthday}
                     onChange={(e) => setAltProfile((oldProfile) => {
                         if (oldProfile !== undefined) {
                             return {...oldProfile, birthday: e.target.value};
@@ -118,7 +177,7 @@ export default function ProfileScreen() {
                         <input id="profile-sex-male"
                             name="sex"
                             type="radio"
-                            checked={altProfile?.sex || true}
+                            checked={altProfile.sex}
                             onChange={() => setAltProfile((oldProfile) => {
                                 if (oldProfile !== undefined) {
                                     return {...oldProfile, sex: true};
@@ -131,7 +190,7 @@ export default function ProfileScreen() {
                         <input id="profile-sex-female"
                             name="sex"
                             type="radio"
-                            checked={!altProfile?.sex || false}
+                            checked={!altProfile.sex}
                             onChange={() => setAltProfile((oldProfile) => {
                                 if (oldProfile !== undefined) {
                                     return {...oldProfile, sex: false};
@@ -143,7 +202,7 @@ export default function ProfileScreen() {
                 </fieldset>
                 <input id="profile-height"
                     type="number"
-                    value={altProfile?.height || 175}
+                    value={altProfile.height}
                     onChange={(e) => setAltProfile((oldProfile) => {
                         if (oldProfile !== undefined) {
                             return {...oldProfile, height: Number.parseInt(e.target.value)};
@@ -152,7 +211,7 @@ export default function ProfileScreen() {
                     })}/>
                 <input id="profile-weight"
                     type="number"
-                    value={altProfile?.weight || 75}
+                    value={altProfile.weight}
                     onChange={(e) => setAltProfile((oldProfile) => {
                         if (oldProfile !== undefined) {
                             return {...oldProfile, weight: Number.parseInt(e.target.value)};
@@ -162,13 +221,38 @@ export default function ProfileScreen() {
                 <input id="profile-email"
                     hidden={true}
                     type="email"
-                    value={altProfile?.email || ""}
+                    value={altProfile.email}
                     onChange={(e) => setAltProfile((oldProfile) => {
                         if (oldProfile !== undefined) {
                             return {...oldProfile, email: e.target.value};
                         }
                         return oldProfile;
                     })}/>
+                
+                <AutocompleteInput
+                    allTagsList={allIngs}
+                    tagsList={altProfile.excIngs}
+                    defaultTag={null}
+                    sectionTitle="Аллергены (рецепты с ними не будут показаны в поиске)"
+                    sectionDescription="Аллергены"
+                    inputPlaceholder="Введите ингредиент и нажмите ','"
+                    emptyMessage="Нет запрещённых ингредиентов"
+                    isBlackList={true}
+                    onAdd={addTag}
+                    onRemove={removeTag} />
+
+                <AutocompleteInput
+                    allTagsList={allTags}
+                    tagsList={altProfile.excTags}
+                    defaultTag={null}
+                    sectionTitle="Запрещённые теги (рецепты с ними не будут показаны в поиске)"
+                    sectionDescription="Запрещённые теги"
+                    inputPlaceholder="Введите тег и нажмите ','"
+                    emptyMessage="Нет запрещённых тегов"
+                    isBlackList={true}
+                    onAdd={addTag}
+                    onRemove={removeTag} />
+
                 <button id="btn-reset-profile"
                     disabled={JSON.stringify(profile) == JSON.stringify(altProfile)}
                     onClick={() => setAltProfile(profile)}>Отменить изменения</button>

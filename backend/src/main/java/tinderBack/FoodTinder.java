@@ -7,6 +7,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import java.io.UnsupportedEncodingException;
 import java.math.BigInteger;
 import java.security.MessageDigest;
+import java.util.HashSet;
 import java.util.List;
 import database.*;
 
@@ -15,7 +16,7 @@ import java.security.NoSuchAlgorithmException;
 
 public class FoodTinder {
 
-    private static final int OFFSET_SECONDS = 60 * 60;
+    private static final int OFFSET_SECONDS = 24 * 60 * 60;
     private final DatabaseService m_dbService;
     private final ChallengePool m_challengePool;
 
@@ -41,20 +42,26 @@ public class FoodTinder {
         }
     }
 
-
-
-    public List<Recipe> findRecomendRecipes (
+    public List<Recipe> findRecomendRecipes (int offset,
         Set<Integer> includedTags, Set<Integer> excludedTags,
         Set<Integer> includedIngr, Set<Integer> excludedIngr,
-        String token) throws FTException {
+        String token, boolean doTempered) throws FTException {
         try {
             int uid = m_dbService.checkToken(token);
-            return m_dbService.getRecipesByTags
+            Set<Integer> allExcludedTags = new HashSet<Integer>(excludedTags);
+            Set<Integer> allExcludedIngr = new HashSet<Integer>(excludedIngr);
+            if (uid != 0) {
+            	allExcludedTags.addAll(m_dbService.getUsersExcludedTags(uid)
+            			.stream().map(tag -> tag.id()).toList());
+            	allExcludedIngr.addAll(m_dbService.getUsersExcludedIngredients(uid)
+            			.stream().map(ingredient -> ingredient.id()).toList());
+            }
+            return m_dbService.getRecipesByTagsWithOffset
             (
-                5, 
-                includedTags, excludedTags, 
-                includedIngr, excludedIngr,
-                uid
+                5, offset, 
+                includedTags, Set.copyOf(allExcludedTags), 
+                includedIngr, Set.copyOf(allExcludedIngr),
+                token, uid, doTempered
             );
         } catch (DBException dbe) {
             throw new FTException(dbe.getMessage());
@@ -177,13 +184,13 @@ public class FoodTinder {
         }
     }
 
-    public List<Recipe> getFavorite(String token) throws FTException, TokenAccessException {
+    public List<Recipe> getFavorite(String token, int offset) throws FTException, TokenAccessException {
         try {
             int uid = m_dbService.checkToken(token);
             if (uid == 0) {
                 throw new TokenAccessException("Uncorrect token");
             }
-            List<Recipe> favoriteRecipes = m_dbService.getFavorites(uid);
+            List<Recipe> favoriteRecipes = m_dbService.getFavorites(5, offset, uid);
             return favoriteRecipes;
         
         } catch (DBException dbe) {
@@ -220,13 +227,9 @@ public class FoodTinder {
     }
 
     public boolean temperRecipe(String token, int recipeId) 
-    throws FTException, TokenAccessException {
+    throws FTException {
         try {
-            int uid = m_dbService.checkToken(token);
-            if (uid == 0) {
-                throw new TokenAccessException("Uncorrect token");
-            }
-            m_dbService.addTempered(uid, recipeId);
+            m_dbService.addTempered(token, recipeId);
             return true;
         } catch (DBException dbe) {
             return false;
@@ -234,60 +237,76 @@ public class FoodTinder {
     }
 
     public boolean untemperRecipes(String token) 
-    throws FTException, TokenAccessException {
-//        try {
-//            Integer uid = m_dbService.checkToken(token);
-//            if (uid.equals(null)) {
-//                throw new TokenAccessException("Uncorrect token");
-//            }
-//            m_dbService.resetTempered(uid);
-//            return true;
-//        } catch (DBException dbe) {
-//            return false;
-//        }
-    	//TODO
-    	return true;
+    throws FTException{
+        try {
+            m_dbService.resetTempered(token);
+            return true;
+        } catch (DBException dbe) {
+            return false;
+        }
     }
 
-    public List<String> getMealsNames(String token) throws TokenAccessException, FTException {
+    public List<DietInfo> getDietsInfo(String token) throws TokenAccessException, FTException {
 		try {
             int uid = m_dbService.checkToken(token);
             if (uid == 0) {
                 throw new TokenAccessException("Uncorrect token");
             }
-            List<String> mealsNames = m_dbService.getUserMealsNames(uid);
-            return mealsNames;
+            return m_dbService.getUserDiets(uid);
         
         } catch (DBException dbe) {
             throw new FTException(dbe.getMessage());
         }
 	}
     
-	public List<Period> getPeriods(String token) throws TokenAccessException, FTException {
+	public Diet getDiet(String token, int dietId) throws TokenAccessException, FTException {
 		try {
             int uid = m_dbService.checkToken(token);
             if (uid == 0) {
                 throw new TokenAccessException("Uncorrect token");
             }
-            List<Period> periods = m_dbService.getUserPeriods(uid);
-            return periods;
+            return m_dbService.getDiet(uid, dietId);
         
         } catch (DBException dbe) {
             throw new FTException(dbe.getMessage());
         }
 	}
 
-	public boolean updatePeriods(String token, List<String> newMealsNames, 
-			PeriodUpdate periodUpdate, boolean isDelete) throws TokenAccessException {
+	public boolean updateDiet(String token, List<String> newMealsNames, 
+			DietUpdate dietUpdate, boolean isDelete) throws TokenAccessException, FTException {
 		try {
             int uid = m_dbService.checkToken(token);
             if (uid == 0) {
                 throw new TokenAccessException("Uncorrect token");
             }
-            m_dbService.setUserPeriods(uid, newMealsNames, periodUpdate, isDelete);
-            return true;
+            return m_dbService.setUserDiet(uid, newMealsNames, dietUpdate, isDelete);
         } catch (DBException dbe) {
-            return false;
+            throw new FTException(dbe.getMessage());
+        }
+	}
+	
+	public int createDiet(String token, int dietId, String name, 
+			int daysCount, String mealsNames) throws TokenAccessException, FTException {
+		try {
+            int uid = m_dbService.checkToken(token);
+            if (uid == 0) {
+                throw new TokenAccessException("Uncorrect token");
+            }
+            return m_dbService.createUserDiet(uid, dietId, name, daysCount, mealsNames);
+        } catch (DBException dbe) {
+            throw new FTException(dbe.getMessage());
+        }
+	}
+	
+	public boolean deleteDiet(String token, int dietId) throws TokenAccessException, FTException {
+		try {
+            int uid = m_dbService.checkToken(token);
+            if (uid == 0) {
+                throw new TokenAccessException("Uncorrect token");
+            }
+            return m_dbService.deleteUserDiet(uid, dietId);
+        } catch (DBException dbe) {
+            throw new FTException(dbe.getMessage());
         }
 	}
 }

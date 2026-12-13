@@ -1,76 +1,48 @@
 import { useState } from "react";
 import { Recipe } from "../types/Types.tsx";
+import { AutocompleteSelect } from "./AutocompleteSelect";
+import { FavoriteRecipesList } from "./FavoriteRecipesList";
 
 interface AddDietRecipeProps {
-    recipes: Recipe[];
     mealsNames: string[];
-    onApply: (arg0: Recipe | null, arg1: string | null) => void;
+    onApply: (recipe: Recipe, meal: string) => void;
+    onClose: () => void;
 }
 
-export function AddDietRecipePopup({ 
-    recipes, mealsNames, onApply } : AddDietRecipeProps) {
-    const [openHint, setOpenHint] = useState(false);
+export function AddDietRecipePopup({ mealsNames, onApply, onClose } : AddDietRecipeProps) {
     const [chosenMeal, setChosenMeal] = useState<string>(
-        mealsNames.length !== 0 ? mealsNames[0] : "");
+        mealsNames.length > 0 ? mealsNames[0] : "");
+    const [chosenRecipe, setChosenRecipe] = useState<Recipe | null>(null);
     
-    const handleRecipePress = (Recipe: Recipe) => {
-        onApply(Recipe, chosenMeal);
+    const handleMealSelect = (tag: string) => {
+        setChosenMeal(tag);
     };
 
-    const cancel = () => {
-        onApply(null, null);
+    const ok = () => {
+        if (chosenRecipe != null && chosenMeal.length > 0) {
+            onApply(chosenRecipe, chosenMeal);
+        }
     };
 
     return (
         <div
         className="container">
-            {recipes.length !== 0 && mealsNames.length !== 0 && (
-                <input
-                    type="text"
-                    className="meal-input"
-                    placeholder="Выберите приём пищи"
-                    value={chosenMeal}
-                    onFocus={() => setOpenHint(true)}
-                    onChange={(e) => setChosenMeal(e.target.value)}
-                    onBlur={() => setTimeout(() => setOpenHint(false), 150)}/>
+            {mealsNames.length !== 0 && (
+                <AutocompleteSelect
+                    allTagsList={mealsNames}
+                    defaultTag={chosenMeal}
+                    sectionTitle="Название приёма пищи"
+                    sectionDescription="Приём пищи"
+                    inputPlaceholder="Введите название или выберите из списка"
+                    onSelect={handleMealSelect} />
             )}
-            {recipes.length !== 0 && mealsNames.length !== 0 && openHint && (
-                <ul className="hint-list">
-                {mealsNames.map((meal) => (
-                    <li className="hint-option"
-                    key={meal}
-                    onClick={() => {
-                        setChosenMeal(meal);
-                        setOpenHint(false);
-                    }}>
-                    {meal}
-                    </li>
-                ))}
-                </ul>
-            )}
-            <div
-            className="Recipes-list">
-                {recipes.length === 0 ? (
-                    <p>
-                    Нет рецептов в избранном
-                    </p>
-                ) : (recipes.map((recipe) => (
-                    <div
-                    key={recipe.id}
-                    className="recipe-block"
-                    onClick={() => handleRecipePress(recipe)}>
-                        <img
-                            src={recipe.imageUrl}
-                            alt={recipe.title}
-                            className="recipe-image"
-                        />
-                        <div className="recipe-info">
-                            <h2 className="recipe-title">{recipe.title}</h2>
-                        </div>
-                    </div>
-                )))}
+            <div className="recipes-list">
+                <FavoriteRecipesList
+                    showLikeButton={false}
+                    onRecipeClick={(recipe: Recipe) => setChosenRecipe(recipe)} />
             </div>
-            <button onClick={cancel}>Отмена</button>
+            <button onClick={ok}>Выбрать</button>
+            <button onClick={onClose}>Отмена</button>
         </div>
     );
 }

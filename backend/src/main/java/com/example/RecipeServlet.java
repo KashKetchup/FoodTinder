@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.math.NumberUtils;
 
 import java.util.List;
 
@@ -41,9 +42,13 @@ public class RecipeServlet extends FTServlet{
             Set<Integer> includeTag = parseNumbers(req.getParameter("in_tag"));
             Set<Integer> excludeIngredient = parseNumbers(req.getParameter("ex_ingr"));
             Set<Integer> excludeTag = parseNumbers(req.getParameter("ex_tag"));
+            int offset = NumberUtils.toInt(req.getParameter("from"), 0);
+            boolean doTempered = NumberUtils.toInt(req.getParameter("tempered"), 0) == 1;
 
-            List<Recipe> recipes = foodTinder.findRecomendRecipes(includeTag, excludeTag,
-                includeIngredient, excludeIngredient, token);
+            List<Recipe> recipes = foodTinder.findRecomendRecipes(offset, 
+            		includeTag, excludeTag,
+            		includeIngredient, excludeIngredient, 
+            		token, doTempered);
             /*
              * Преобразование рецептов в массив объектов JSON
              * Реализуется как StringUtils.join('[', str, ']'), где

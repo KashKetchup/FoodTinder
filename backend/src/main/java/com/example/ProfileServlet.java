@@ -28,24 +28,12 @@ public class ProfileServlet extends FTServlet {
             String token = ServletUtils.getToken(req);
             
             Profile profile = foodTinder.getProfile(token);
-            String jsonOut;
             
             if (profile.equals(null)) {
-            	jsonOut = "{\"state_flag\": 1}";
+            	out.print("{\"state_flag\": 1}");
             } else {
-
-            	jsonOut = String.format(
-	                "{\"name\": \"%s\"" + 
-	                ", \"birthday\": \"%s\"" + 
-	                ", \"sex\": %b" +
-	                ", \"height\": %d" +
-	                ", \"weight\": %d" +
-	                ", \"email\": \"%s\"}",
-	                profile.name(), profile.birthday(),
-	                profile.gender(), profile.height(),
-	                profile.weight(), profile.email());
+            	out.print(ServletUtils.convertProfileToJSON(profile));
             }
-            out.print(jsonOut);
             out.flush();
 
         } catch (FTException fte) {

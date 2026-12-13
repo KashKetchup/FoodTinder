@@ -1,31 +1,23 @@
 package com.example;
 
-import tinderBack.Diet;
+import tinderBack.DietInfo;
 import tinderBack.FTException;
-import tinderBack.Period;
-import tinderBack.PeriodUpdate;
-import tinderBack.Recipe;
 import tinderBack.TokenAccessException;
 
-import java.util.HashSet;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import dto.LoginRequest;
-import dto.PeriodsDietsUpdate;
+import dto.DietOperation;
 
 import java.util.List;
 
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.security.NoSuchAlgorithmException;
 
 import jakarta.servlet.ServletException;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import tomcatIntegration.*;
@@ -47,32 +39,20 @@ public class DietsServlet extends FTServlet{
 
         try {
             String token = ServletUtils.getToken(req);
-            List<String> mealsNames = foodTinder.getMealsNames(token);
-            List<Period> periods = foodTinder.getPeriods(token);
+        	List<DietInfo> dietsInfo = foodTinder.getDietsInfo(token);
+        	out.print("{\"state_flag\": 1, \"access_flag\": 1, \"dietsInfo\": %s}".formatted(
+        			StringUtils.join(
+	        			'[', 
+	            		dietsInfo.stream().map(dietInfo -> 
+	            			ServletUtils.convertDietInfoToJSON(dietInfo))
+	            		.collect(Collectors.joining(", ")), 
+	            		']')));
             /*
              * Преобразование рационов в массив объектов JSON
              * Реализуется как StringUtils.join('[', str, ']'), где
              * str формируется из recipes с помощью Stream API с разделителями ", "
              */
-            out.print(String.format(
-            		"{\"mealsNames\": %s" +
-            		", \"periods\": %s}",
-            		StringUtils.join(
-            				'[', 
-            				mealsNames.stream().map(
-            						mealName -> StringUtils.join(
-            								"\"", 
-            								mealName, 
-            								"\""))
-            					.collect(Collectors.joining(", ")), 
-            				']'),
-            		StringUtils.join(
-            				'[', 
-            				periods.stream().map(
-            						period -> ServletUtils.convertPeriodToJSON(period))
-            					.collect(Collectors.joining(", ")), 
-            				']')
-            		));
+            
             out.flush();
         } catch (FTException e) {
             System.out.println("\nDietsServlet: Error while accessing to FoodTinder:\n" + e.getMessage());
@@ -96,15 +76,22 @@ public class DietsServlet extends FTServlet{
 
         PrintWriter out = resp.getWriter();
 
-        PeriodsDietsUpdate periodDietUpdate = objectMapper.readValue(
-        		req.getInputStream(), PeriodsDietsUpdate.class);
-        List<String> newMealsNames = periodDietUpdate.mealsNames();
-        PeriodUpdate periodUpdate = periodDietUpdate.periodUpdate();
-        boolean isDelete = periodDietUpdate.isDelete();
+        DietOperation dietsUpdate = objectMapper.readValue(
+        		req.getInputStream(), DietOperation.class);
         try {
         	String token = ServletUtils.getToken(req);
-            if (foodTinder.updatePeriods(token, newMealsNames, periodUpdate, isDelete)) {
-                out.print("{\"state_flag\": 1, \"update_flag\": 1}");
+        	boolean status;
+        	int newId = 0;
+        	if (dietsUpdate.isDelete()) {
+        		status = foodTinder.deleteDiet(token, dietsUpdate.dietId());
+        	} else {
+        		newId = foodTinder.createDiet(token, 
+        				dietsUpdate.dietId(), dietsUpdate.dietName(), 
+        				dietsUpdate.daysCount(), dietsUpdate.mealsNames());
+        		status = newId != 0;
+        	}
+            if (status) {
+                out.print("{\"state_flag\": 1, \"update_flag\": 1, \"newId\": %d}".formatted(newId));
             } else {
                 out.print("{\"state_flag\": 1, \"update_flag\": 0}");
             }
@@ -115,7 +102,11 @@ public class DietsServlet extends FTServlet{
             out.flush();
         } catch (TokenAccessException tae) {
             out.print("{\"state_flag\": 1, \"access_flag\": 0}");
-        } finally {
+        } catch (FTException e) {
+            System.out.println("\nLikeServlet: Incorrect period info or operation:\n" 
+                    + e.getMessage());
+                out.print("{\"state_flag\": 0}");
+		} finally {
             out.close();
         }
     }

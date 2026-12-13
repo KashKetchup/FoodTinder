@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
-import { Tag } from "../types/Types.tsx";
 import { useSearchParams } from "react-router-dom";
+import { Tag } from "../types/Types.tsx";
 import { AutocompleteInput } from "./AutocompleteInput";
-import { Navigation } from "./Navigation";
 
 interface FiltersProps {
     onApply: () => void;
@@ -13,6 +12,61 @@ export function Filters({ onApply } : FiltersProps) {
 
     const [allIngs, setAllIngs] = useState<Tag[]>([]);
     const [allTags, setAllTags] = useState<Tag[]>([]);
+
+    const [incTags, setIncTags] = useState<Tag[]>([]);
+    const [excTags, setExcTags] = useState<Tag[]>([]);
+    const [incIngs, setIncIngs] = useState<Tag[]>([]);
+    const [excIngs, setExcIngs] = useState<Tag[]>([]);
+
+    const allList = [{
+                tagsList: incTags, 
+                update: setIncTags,
+                allTagsList: allTags,
+                paramName: "include_tags"
+            }, {
+                tagsList: excTags, 
+                update: setExcTags,
+                allTagsList: allTags,
+                paramName: "exclude_tags"
+            }, {
+                tagsList: incIngs, 
+                update: setIncIngs,
+                allTagsList: allIngs,
+                paramName: "include_ingredients"
+            }, {
+                tagsList: excIngs, 
+                update: setExcIngs,
+                allTagsList: allIngs,
+                paramName: "exclude_ingredients"
+            }];
+
+    const handleClearAll = () => {
+        setSearchParams({});
+    };
+
+    const addTag = (tagToAdd: Tag, listToAdd: Tag[]) => {
+        allList.find((elem) => elem.tagsList === listToAdd)?.update(
+            (oldList) => [...oldList, tagToAdd]);
+    };
+
+    const removeTag = (tagToRemove: Tag, listToRemove: Tag[]) => {
+        allList.find((elem) => elem.tagsList === listToRemove)?.update(
+            (oldList) => oldList.filter((tag) => tag !== tagToRemove));
+    };
+
+    useEffect(() => {
+        setSearchParams((prevParams) => {
+            allList.forEach((elem) => {
+                if (elem.tagsList.length === 0) {
+                    prevParams.delete(elem.paramName);
+                } else {
+                    prevParams.set(elem.paramName, 
+                        elem.tagsList.map((tag) => tag.id).join(','));
+                }
+              });
+            return prevParams;
+        });
+    }, [incTags, excTags, incIngs, excIngs])
     
     useEffect(() => {
         fetch("/backend/search")
@@ -21,69 +75,76 @@ export function Filters({ onApply } : FiltersProps) {
                 setAllIngs(data.ingredients);
                 setAllTags(data.tags)
             });
+        allList.forEach((elem) => {
+            const tags = searchParams.get(elem.paramName);
+            if (tags) {
+                const ids: number[] = tags.split(',').map((str) => str.trim())
+                    .filter((str) => str !== '').map(Number).filter((id) => !Number.isNaN(id));
+                elem.update(elem.allTagsList.filter((tag) => ids.includes(tag.id)))
+            }
+        });
     }, []);
-
-    const handleClearAll = () => {
-        setSearchParams({});
-    };
-
-    const handleSubmit = () => {
-        onApply();
-    }
 
     return (
         <div className="search-container">
-        <header className="search-header">
-            <h1>Фильтр рецептов</h1>
-        </header>
 
-        <AutocompleteInput
-            paramName="exclude_ingredients"
-            allTagsList={allIngs}
-            sectionTitle="Black List ингредиентов"
-            sectionDescription="Ингредиенты, которые НЕ должны быть в рецепте"
-            inputPlaceholder="Введите ингредиент и нажмите ','"
-            emptyMessage="Нет запрещённых ингредиентов"
-            isBlackList={true} />
+            <AutocompleteInput
+                allTagsList={allIngs}
+                tagsList={excIngs}
+                defaultTag={null}
+                sectionTitle="Black List ингредиентов"
+                sectionDescription="Ингредиенты, которые НЕ должны быть в рецепте"
+                inputPlaceholder="Введите ингредиент и нажмите ','"
+                emptyMessage="Нет запрещённых ингредиентов"
+                isBlackList={true}
+                onAdd={addTag}
+                onRemove={removeTag} />
 
-        <AutocompleteInput
-            paramName="include_ingredients"
-            allTagsList={allIngs}
-            sectionTitle="White List ингредиентов"
-            sectionDescription="Обязательные ингредиенты"
-            inputPlaceholder="Введите ингредиент и нажмите ','"
-            emptyMessage="Нет обязательных ингредиентов"
-            isBlackList={false} />
+            <AutocompleteInput
+                allTagsList={allIngs}
+                tagsList={incIngs}
+                defaultTag={null}
+                sectionTitle="White List ингредиентов"
+                sectionDescription="Обязательные ингредиенты"
+                inputPlaceholder="Введите ингредиент и нажмите ','"
+                emptyMessage="Нет обязательных ингредиентов"
+                isBlackList={false}
+                onAdd={addTag}
+                onRemove={removeTag} />
+                
+            <AutocompleteInput
+                allTagsList={allTags}
+                tagsList={excTags}
+                defaultTag={null}
+                sectionTitle="Black List тегов"
+                sectionDescription="Теги, которыми НЕ должен быть отмечен рецепт"
+                inputPlaceholder="Введите тег и нажмите ','"
+                emptyMessage="Нет запрещённых тегов"
+                isBlackList={true}
+                onAdd={addTag}
+                onRemove={removeTag} />
+                
+            <AutocompleteInput
+                allTagsList={allTags}
+                tagsList={incTags}
+                defaultTag={null}
+                sectionTitle="White List тегов"
+                sectionDescription="Обязательные теги"
+                inputPlaceholder="Введите тег и нажмите ','"
+                emptyMessage="Нет обязательных тегов"
+                isBlackList={false}
+                onAdd={addTag}
+                onRemove={removeTag} />
             
-        <AutocompleteInput
-            paramName="exclude_tags"
-            allTagsList={allTags}
-            sectionTitle="Black List тегов"
-            sectionDescription="Теги, которыми НЕ должен быть отмечен рецепт"
-            inputPlaceholder="Введите тег и нажмите ','"
-            emptyMessage="Нет запрещённых тегов"
-            isBlackList={true} />
-            
-        <AutocompleteInput
-            paramName="include_tags"
-            allTagsList={allTags}
-            sectionTitle="White List тегов"
-            sectionDescription="Обязательные теги"
-            inputPlaceholder="Введите тег и нажмите ','"
-            emptyMessage="Нет обязательных тегов"
-            isBlackList={false} />
-        
-        <div className="action-buttons">
-            <button className="btn-clear" onClick={handleClearAll}>
-            🗑️ Очистить всё
-            </button>
-            
-            <button className="btn-search" onClick={handleSubmit}>
-            🔍 Поиск рецептов
-            </button>
-        </div>
-
-        <Navigation />
+            <div className="action-buttons">
+                <button className="btn-clear" onClick={handleClearAll}>
+                🗑️ Очистить всё
+                </button>
+                
+                <button className="btn-search" onClick={onApply}>
+                🔍 Поиск рецептов
+                </button>
+            </div>
         </div>
     );
 }

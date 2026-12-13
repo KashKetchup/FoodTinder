@@ -9,10 +9,11 @@ import org.apache.commons.lang3.StringUtils;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import tinderBack.Diet;
+import tinderBack.DietInfo;
 import tinderBack.FoodTag;
 import tinderBack.Ingredient;
 import tinderBack.Recipe;
-import tinderBack.Period;
+import tinderBack.Profile;
 
 public class ServletUtils {
 	public static String convertTagToJSON(FoodTag tag) {
@@ -20,6 +21,13 @@ public class ServletUtils {
 				"{\"id\": %d" +
 				", \"title\": \"%s\"}", 
 				tag.id(), tag.name());
+	}
+	
+	public static String convertIngredientAsTagToJSON(Ingredient ingredient) {
+		return String.format(
+				"{\"id\": %d" +
+				", \"title\": \"%s\"}", 
+				ingredient.id(), ingredient.name());
 	}
 	
 	public static String convertIngredientToJSON(Ingredient ingredient) {
@@ -37,7 +45,7 @@ public class ServletUtils {
                 "{\"id\": %d" + 
                 ", \"title\": \"%s\"" + 
                 ", \"description\": \"%s\"" + 
-                ", \"instruction\": \"%s\"" +
+                ", \"instruction\": %s" +
                 ", \"image_url\": \"%s\"" +
                 ", \"cookingTime\": %d" +
                 ", \"rate\": %d" +
@@ -72,36 +80,71 @@ public class ServletUtils {
 	}
 	
 	public static String convertDietToJSON(Diet diet) {
-		return StringUtils.join(
-				'{', 
-				diet.dayDiets().entrySet().stream().map(
-						dayDiet -> String.format("\"%s\": %s", 
-								dayDiet.getKey(), 
-								StringUtils.join(
-										'[', 
-										dayDiet.getValue().stream().map(
-												recipe -> convertRecipeToJSON(recipe)
-											).collect(Collectors.joining(", ")), 
-										']')
-								)
-						).collect(Collectors.joining(", ")), 
-				'}');
+		return "{\"dayDiets\": %s}".formatted(
+				StringUtils.join(
+					'[', 
+					diet.dayDiets().stream().map(day -> 
+						StringUtils.join(
+								'{',
+								day.entrySet().stream().map(dayDiet -> 
+									String.format(
+											"\"%s\": %s", 
+											dayDiet.getKey(), 
+											StringUtils.join(
+													'[', 
+													dayDiet.getValue().stream().map(
+															recipe -> convertRecipeToJSON(recipe)
+														).collect(Collectors.joining(", ")), 
+													']')
+									)
+								).collect(Collectors.joining(", ")), 
+								'}'
+						)
+					).collect(Collectors.joining(", ")),
+					']'
+				));
 	}
 	
-	public static String convertPeriodToJSON(Period period) {
+	public static String convertDietInfoToJSON(DietInfo dietInfo) {
+		return String.format("{\"id\": %d" +
+				", \"name\": \"%s\"" +
+				", \"daysCount\": %d" +
+				", \"mealsNames\": %s}",
+				dietInfo.dietId(), dietInfo.dietName(),
+				dietInfo.dayNumber(), 
+				StringUtils.join(
+						'[', 
+						Arrays.stream(StringUtils.split(dietInfo.mealsNames(), ','))
+							.map(name -> "\"%s\"".formatted(name))
+							.collect(Collectors.joining(", ")), 
+						']'));
+	}
+	
+	public static String convertProfileToJSON(Profile profile) {
 		return String.format(
-				"{\"id\": \"%s\"" +
-				", \"title\": \"%s\"" +
-				", \"diet\": %s}", 
-				period.id(), period.name(),
-				"{\"dayDiets\": %s}".formatted(
-					StringUtils.join(
-							'[', 
-							Arrays.stream(period.diet()).map(
-									diet -> convertDietToJSON(diet))
-								.collect(Collectors.joining(", ")), 
-							']')
-				));
+	            "{\"name\": \"%s\"" + 
+	            ", \"birthday\": \"%s\"" + 
+	            ", \"sex\": %b" +
+	            ", \"height\": %d" +
+	            ", \"weight\": %d" +
+	            ", \"email\": \"%s\"" +
+	            ", \"excTags\": %s" + 
+	            ", \"excIngs\": %s}",
+	            profile.name(), profile.birthday(),
+	            profile.gender(), profile.height(),
+	            profile.weight(), profile.email(),
+	            StringUtils.join(
+	            		'[', 
+	            		profile.excTags().stream().map(
+	            				tag -> convertTagToJSON(tag))
+	            			.collect(Collectors.joining(", ")), 
+	            		']'),
+	            StringUtils.join(
+	            		'[', 
+	            		profile.excIngs().stream().map(
+	            				ingredient -> convertTagToJSON(ingredient))
+	            			.collect(Collectors.joining(", ")), 
+	            		']'));
 	}
 	
     // public static String getCookie(String cookieName, Cookie[] cookies) {
@@ -124,6 +167,6 @@ public class ServletUtils {
                 }
             }
         }
-        return "";
+        return null;
     }
 }
