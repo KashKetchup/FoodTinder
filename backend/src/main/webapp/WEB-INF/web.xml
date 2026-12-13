@@ -7,6 +7,11 @@
     <request-character-encoding>UTF-8</request-character-encoding>
     <response-character-encoding>UTF-8</response-character-encoding>
 
+    <error-page>
+        <error-code>404</error-code>
+        <location>/index.html</location>
+    </error-page>
+
     <servlet>
         <servlet-name>recipes</servlet-name>
         <servlet-class>com.example.RecipeServlet</servlet-class>
