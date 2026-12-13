@@ -1,81 +1,67 @@
-import { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
-
-interface Elem {
-    id: number;
-    title: string;
-}
+import { useState, FocusEvent } from "react";
+import { Tag } from "../types/Types.tsx";
 
 interface AutocompleteInputProps {
-    paramName: string;
-    allElemsList: Elem[];
+    allTagsList: Tag[];
+    tagsList: Tag[];
+    defaultTag: Tag | null;
     sectionTitle: string;
     sectionDescription: string;
     inputPlaceholder: string;
     emptyMessage: string;
     isBlackList: boolean;
+    onAdd: (tag: Tag, list: Tag[]) => void;
+    onRemove: (tag: Tag, list: Tag[]) => void;
 }
 
-export function AutocompleteInput({ paramName, allElemsList,
+export function AutocompleteInput({ 
+    allTagsList, tagsList, defaultTag,
     sectionTitle, sectionDescription,
     inputPlaceholder, emptyMessage,
-    isBlackList } : AutocompleteInputProps) {
-    const [searchParams, setSearchParams] = useSearchParams();
+    isBlackList, onAdd, onRemove } : AutocompleteInputProps) {
     const [openHint, setOpenHint] = useState(false);
 
-    const [elemsListInput, setElemsListInput] = useState<string>('');
+    const [tagsListInput, setTagsListInput] = useState<string>(
+        defaultTag !== null ? defaultTag.title : "");
 
-    const [elemsList, setElemsList] = useState<Elem[]>(() => {
-        const elems = searchParams.get(paramName);
-        if (elems) {
-            const ids: number[] = elems.split(',').map((str) => str.trim())
-                .filter((str) => str !== '').map(Number).filter((id) => !Number.isNaN(id));
-            return allElemsList.filter((elem) => ids.includes(elem.id));
-        }
-        return [];
-    });
+    const filteredSuggestions = allTagsList.filter((tag) =>
+        tag.title.toLowerCase().includes(tagsListInput.toLowerCase())).slice(0, 5);
 
-    useEffect(() => {
-        setSearchParams((prevParams) => {
-            if (elemsList.length === 0) {
-                prevParams.delete(paramName);
-            } else {
-                prevParams.set(paramName, elemsList.map((elem) => elem.id).join(','));
-            }
-            return prevParams;
-        }); 
-    }, [elemsList, setSearchParams]);
-
-    const filteredSuggestions = allElemsList.filter((elem) =>
-        elem.title.toLowerCase().includes(elemsListInput.toLowerCase())).slice(0, 5);
-
-    const handleElemsListAdd = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const handleTagsListAdd = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Enter' || e.key === ',') {
             e.preventDefault();
-            const elemTitle = elemsListInput.trim().toLowerCase();
-            const elemValue = allElemsList.find((elem) => elem.title === elemTitle);
-            if (elemValue && !elemsList.includes(elemValue)) {
-                setElemsList([...elemsList, elemValue]);
+            const tagTitle = tagsListInput.trim().toLowerCase();
+            const tagValue = allTagsList.find(
+                (tag) => tag.title.toLowerCase() === tagTitle);
+            if (tagValue && !tagsList.includes(tagValue)) {
+                onAdd(tagValue, tagsList);
                 setOpenHint(false);
             }
-            setElemsListInput('');
+            setTagsListInput('');
         }
     };
 
-    const handleElemsListRemove = (elemToRemove: Elem) => {
-        setElemsList(elemsList.filter(elem => elem !== elemToRemove));
+    const handleTagsListRemove = (tagToRemove: Tag) => {
+        onRemove(tagToRemove, tagsList);
     };
 
-    const handleSelect = (elem: Elem) => {
-        if (elem && !elemsList.includes(elem)) {
-            setElemsList([...elemsList, elem]);
+    const handleSelect = (tag: Tag) => {
+        if (tag && !tagsList.includes(tag)) {
+            onAdd(tag, tagsList);
             setOpenHint(false);
         }
-        setElemsListInput('');
+        setTagsListInput('');
+    };
+
+    const handleBlur = (e: FocusEvent<HTMLElement>) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+            setOpenHint(false);
+        }
     };
 
     return (
-        <section className={`filter-section ${isBlackList ? "black-list-section" : "white-list-section"}`}>
+        <section className={`filter-section ${isBlackList ? "black-list-section" : "white-list-section"}`}
+            onBlur={(e) => handleBlur(e)} >
           <h2 className="section-title">{sectionTitle}</h2>
           <p className="section-description">{sectionDescription}</p>
           
@@ -83,38 +69,35 @@ export function AutocompleteInput({ paramName, allElemsList,
             type="text"
             className="filter-input"
             placeholder={`${inputPlaceholder}`}
-            value={elemsListInput}
-            onChange={(e) => setElemsListInput(e.target.value)}
-            onKeyDown={handleElemsListAdd}
-            onFocus={() => setOpenHint(true)}
-            onBlur={() => setTimeout(() => setOpenHint(false), 150)}
-          />
+            value={tagsListInput}
+            onChange={(e) => setTagsListInput(e.target.value)}
+            onKeyDown={handleTagsListAdd}
+            onFocus={() => setOpenHint(true)} />
           {openHint && filteredSuggestions.length > 0 && (
             <ul className="hint-list">
-            {filteredSuggestions.map((elem) => (
-                <li className="hint-option"
-                key={elem.id}
-                onMouseDown={() => handleSelect(elem)}
-                >
-                {elem.title}
+            {filteredSuggestions.map((tag) => (
+                <li key={tag.id}
+                    className="hint-option"
+                    tabIndex={-1}
+                    onClick={() => handleSelect(tag)} >
+                    {tag.title}
                 </li>
             ))}
             </ul>
         )}
           
           <div className="tags-container">
-            {elemsList.map((tag) => (
+            {tagsList.map((tag) => (
               <span key={tag.id} className={`"tag ${isBlackList ? "tag-black" : "tag-white"}"`}>
                 {tag.title}
                 <button 
                   className="tag-remove" 
-                  onClick={() => handleElemsListRemove(tag)}
-                >
+                  onClick={() => handleTagsListRemove(tag)}>
                   ×
                 </button>
               </span>
             ))}
-            {elemsList.length === 0 && (
+            {tagsList.length === 0 && (
               <span className="empty-message">{emptyMessage}</span>
             )}
           </div>

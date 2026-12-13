@@ -1,13 +1,16 @@
 package com.example;
 
-import tinderBack.Diet;
+import tinderBack.DietInfo;
 import tinderBack.FTException;
+import tinderBack.TokenAccessException;
 
-import java.util.HashSet;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import dto.DietOperation;
 
 import java.util.List;
 
@@ -15,21 +18,18 @@ import java.io.IOException;
 import java.io.PrintWriter;
 
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import tomcatIntegration.*;
 
 public class DietsServlet extends FTServlet{
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
     
     @Override 
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) 
     throws ServletException, IOException {
-
-        //Настройка для работы с React
-
-//        resp.setHeader("Access-Control-Allow-Origin", "http://localhost:3000");
-//        resp.setHeader("Access-Control-Allow-Methods", "GET, POST");
-//        resp.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
         resp.setContentType("application/json");
         resp.setCharacterEncoding("UTF-8");
@@ -39,44 +39,77 @@ public class DietsServlet extends FTServlet{
         PrintWriter out = resp.getWriter();
 
         try {
-            int daysCount = Integer.parseInt(req.getParameter("days_count"));
-            Set<Integer> includeIngredient = parseNumbers(req.getParameter("in_ingr"));
-            Set<Integer> includeTag = parseNumbers(req.getParameter("in_tag"));
-            Set<Integer> excludeIngredient = parseNumbers(req.getParameter("ex_ingr"));
-            Set<Integer> excludeTag = parseNumbers(req.getParameter("ex_tag"));
-
-            List<Diet> diets = foodTinder.findRecomendDiets(daysCount, 
-            		includeTag, excludeTag, includeIngredient, excludeIngredient);
+            String token = ServletUtils.getToken(req, resp, foodTinder.getTokenLifeTime());
+        	List<DietInfo> dietsInfo = foodTinder.getDietsInfo(token);
+        	out.print("{\"state_flag\": 1, \"access_flag\": 1, \"dietsInfo\": %s}".formatted(
+        			StringUtils.join(
+	        			'[', 
+	            		dietsInfo.stream().map(dietInfo -> 
+	            			ServletUtils.convertDietInfoToJSON(dietInfo))
+	            		.collect(Collectors.joining(", ")), 
+	            		']')));
             /*
              * Преобразование рационов в массив объектов JSON
              * Реализуется как StringUtils.join('[', str, ']'), где
              * str формируется из recipes с помощью Stream API с разделителями ", "
              */
-            out.print(StringUtils.join('[',
-            		diets.stream().map(diet -> ServletUtils.convertDietToJSON(diet))
-            		.collect(Collectors.joining(", ")), ']'));
+            
             out.flush();
         } catch (FTException e) {
-            System.out.println("\nError while accessing to FoodTinder:\n" + e.getMessage());
+            System.out.println("\nDietsServlet: Error while accessing to FoodTinder:\n" + e.getMessage());
+	        out.print("{\"state_flag\": 0}");
+	        out.flush();
         } catch (NumberFormatException nfe) {
-            System.out.println("\nUnable to determine ID:\n" + nfe.getMessage());
-        }
-        
+            System.out.println("\nDietsServlet: Unable to determine ID:\n" + nfe.getMessage());
+        } catch (TokenAccessException tae) {
+	        out.print("{\"state_flag\": 1, \"access_flag\": 0}");
+	    } finally {
+	        out.close();
+	    }
     }
+    
+    @Override 
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) 
+    throws ServletException, IOException {
+    	req.setCharacterEncoding("UTF-8");
+        resp.setContentType("application/json");
+        resp.setCharacterEncoding("UTF-8");
 
-    private static Set<Integer> parseNumbers(String argumentValue) {
-        Set<Integer> result = new HashSet<>();
+        PrintWriter out = resp.getWriter();
+
+        DietOperation dietsUpdate = objectMapper.readValue(
+        		req.getInputStream(), DietOperation.class);
         try {
-            if (argumentValue != null && !argumentValue.isEmpty()) {
-                for(String strNumber : argumentValue.split(",")) {
-                    result.add(Integer.parseInt(strNumber));
-                }
+        	String token = ServletUtils.getToken(req, resp, foodTinder.getTokenLifeTime());
+        	boolean status;
+        	int newId = 0;
+        	if (dietsUpdate.isDelete()) {
+        		status = foodTinder.deleteDiet(token, dietsUpdate.dietId());
+        	} else {
+        		newId = foodTinder.createDiet(token, 
+        				dietsUpdate.dietId(), dietsUpdate.dietName(), 
+        				dietsUpdate.daysCount(), dietsUpdate.mealsNames());
+        		status = newId != 0;
+        	}
+            if (status) {
+                out.print("{\"state_flag\": 1, \"update_flag\": 1, \"newId\": %d}".formatted(newId));
+            } else {
+                out.print("{\"state_flag\": 1, \"update_flag\": 0}");
             }
-        } catch (NumberFormatException nfe) {
-            System.out.println("\nUnable to determine ID:\n" + nfe.getMessage());
-        } // Хотим просто вернуть, что было
-
-        return result;
+        } catch (IllegalArgumentException iae) {
+            System.out.println("\nLikeServlet: Incorrect period info or operation:\n" 
+                + iae.getMessage());
+            out.print("{\"state_flag\": 0}");
+            out.flush();
+        } catch (TokenAccessException tae) {
+            out.print("{\"state_flag\": 1, \"access_flag\": 0}");
+        } catch (FTException e) {
+            System.out.println("\nLikeServlet: Incorrect period info or operation:\n" 
+                    + e.getMessage());
+                out.print("{\"state_flag\": 0}");
+		} finally {
+            out.close();
+        }
     }
 }
 

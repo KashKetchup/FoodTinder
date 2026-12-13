@@ -16,5 +16,6 @@ public record Recipe(
     double proteins,
     double fats,
     double carbs,
-    int difficulty
+    int difficulty,
+    boolean favorite
 ) {}

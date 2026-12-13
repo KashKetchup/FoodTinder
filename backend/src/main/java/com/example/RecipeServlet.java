@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.math.NumberUtils;
 
 import java.util.List;
 
@@ -15,6 +16,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import tomcatIntegration.*;
@@ -35,14 +37,19 @@ public class RecipeServlet extends FTServlet{
         PrintWriter out = resp.getWriter();
 
         try {
+            String token = ServletUtils.getToken(req, resp, foodTinder.getTokenLifeTime());
             
             Set<Integer> includeIngredient = parseNumbers(req.getParameter("in_ingr"));
             Set<Integer> includeTag = parseNumbers(req.getParameter("in_tag"));
             Set<Integer> excludeIngredient = parseNumbers(req.getParameter("ex_ingr"));
             Set<Integer> excludeTag = parseNumbers(req.getParameter("ex_tag"));
+            int offset = NumberUtils.toInt(req.getParameter("from"), 0);
+            boolean doTempered = NumberUtils.toInt(req.getParameter("tempered"), 0) == 1;
 
-            List<Recipe> recipes = foodTinder.findRecomendRecipes(includeTag, excludeTag,
-                includeIngredient, excludeIngredient);
+            List<Recipe> recipes = foodTinder.findRecomendRecipes(offset, 
+            		includeTag, excludeTag,
+            		includeIngredient, excludeIngredient, 
+            		token, doTempered);
             /*
              * Преобразование рецептов в массив объектов JSON
              * Реализуется как StringUtils.join('[', str, ']'), где
@@ -53,9 +60,11 @@ public class RecipeServlet extends FTServlet{
 				.collect(Collectors.joining(", ")), ']'));
             out.flush();
         } catch (FTException e) {
-            System.out.println("\nError while accessing to FoodTinder:\n" + e.getMessage());
+            System.out.println("\nRecipeServlet: Error while accessing to FoodTinder:\n" + e.getMessage());
         } catch (NumberFormatException nfe) {
-            System.out.println("\nUnable to determine ID:\n" + nfe.getMessage());
+            System.out.println("\nRecipeServlet: Unable to determine ID:\n" + nfe.getMessage());
+        } finally {
+            out.close();
         }
         
     }
@@ -70,7 +79,7 @@ public class RecipeServlet extends FTServlet{
                 }
             }
         } catch (NumberFormatException nfe) {
-            System.out.println("\nUnable to determine ID:\n" + nfe.getMessage());
+            System.out.println("\nRecipeServlet: Unable to determine ID:\n" + nfe.getMessage());
         } // Хотим просто вернуть, что было
 
         return result;

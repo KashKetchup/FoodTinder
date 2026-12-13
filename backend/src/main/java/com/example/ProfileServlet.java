@@ -1,0 +1,76 @@
+package com.example;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import tomcatIntegration.FTServlet;
+import tinderBack.FTException;
+import tinderBack.Profile;
+
+public class ProfileServlet extends FTServlet {
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
+    @Override 
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp) 
+    throws ServletException, IOException {
+        resp.setContentType("application/json");
+        resp.setCharacterEncoding("UTF-8");
+
+        PrintWriter out = resp.getWriter();
+        try {
+            String token = ServletUtils.getToken(req, resp, foodTinder.getTokenLifeTime());
+            
+            Profile profile = foodTinder.getProfile(token);
+            
+            if (profile == null) {
+            	out.print("{\"state_flag\": 1, \"access_flag\": 0}");
+            } else {
+            	out.print("{\"state_flag\": 1, \"access_flag\": 1, \"profile\": %s}".formatted(
+            			ServletUtils.convertProfileToJSON(profile)));
+            }
+            out.flush();
+
+        } catch (FTException fte) {
+            System.out.println("\nProfileServlet: Error while accessing to FoodTinder:\n" 
+                + fte.getMessage());
+            out.print("{\"state_flag\": 0}");
+            out.flush();
+        } finally {
+            out.close();
+        }
+    }
+
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) 
+    throws ServletException, IOException {
+    	req.setCharacterEncoding("UTF-8");
+        resp.setContentType("application/json");
+        resp.setCharacterEncoding("UTF-8");
+
+        PrintWriter out = resp.getWriter();
+
+        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+
+        try {
+            String token = ServletUtils.getToken(req, resp, foodTinder.getTokenLifeTime());
+
+            Profile updateProfile = objectMapper.readValue(req.getInputStream(), Profile.class);
+            boolean result = foodTinder.updateProfile(token, updateProfile);
+            if (result) {
+                out.print("{\"state_flag\": 1, \"update_flag\": 1}");
+            } else {
+                out.print("{\"state_flag\": 1, \"update_flag\": 0}");
+            }
+        } catch (FTException fte) {
+            System.out.println("ProfileServlet: Error while accessing to FoodTinder:\n" 
+                + fte.getMessage());
+            out.print("{\"state_flag\": 0}");
+        }
+    }
+}

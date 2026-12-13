@@ -7,43 +7,132 @@
     <request-character-encoding>UTF-8</request-character-encoding>
     <response-character-encoding>UTF-8</response-character-encoding>
 
-    <servlet>
-        <servlet-name>recipePage</servlet-name>
-        <servlet-class>com.example.RecipePageServlet</servlet-class>
-    </servlet>
+    <error-page>
+        <error-code>404</error-code>
+        <location>/index.html</location>
+    </error-page>
 
-    <servlet-mapping>
-        <servlet-name>recipePage</servlet-name>
-        <url-pattern>/backend/recipe</url-pattern>
-    </servlet-mapping>
-    
     <servlet>
         <servlet-name>recipes</servlet-name>
         <servlet-class>com.example.RecipeServlet</servlet-class>
     </servlet>
-
     <servlet-mapping>
         <servlet-name>recipes</servlet-name>
         <url-pattern>/backend/recipes</url-pattern>
-    </servlet-mapping>
-	
-	<servlet>
-        <servlet-name>dietPage</servlet-name>
-        <servlet-class>com.example.DietPageServlet</servlet-class>
-    </servlet>
+    </servlet-mapping>	
 
+    <servlet>
+        <servlet-name>search</servlet-name>
+        <servlet-class>com.example.SearchServlet</servlet-class>
+    </servlet>
     <servlet-mapping>
-        <servlet-name>dietPage</servlet-name>
-        <url-pattern>/backend/diet</url-pattern>
+        <servlet-name>search</servlet-name>
+        <url-pattern>/backend/search</url-pattern>
     </servlet-mapping>
-	
+
     <servlet>
         <servlet-name>diets</servlet-name>
         <servlet-class>com.example.DietsServlet</servlet-class>
     </servlet>
-
     <servlet-mapping>
         <servlet-name>diets</servlet-name>
         <url-pattern>/backend/diets</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>diet</servlet-name>
+        <servlet-class>com.example.DietPageServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>diet</servlet-name>
+        <url-pattern>/backend/diet</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>register</servlet-name>
+        <servlet-class>com.example.RegisterServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>register</servlet-name>
+        <url-pattern>/backend/register</url-pattern>
+    </servlet-mapping>
+
+
+    <servlet>
+        <servlet-name>login</servlet-name>
+        <servlet-class>com.example.LoginServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>login</servlet-name>
+        <url-pattern>/backend/login</url-pattern>
+    </servlet-mapping>
+
+
+    <servlet>
+        <servlet-name>logout</servlet-name>
+        <servlet-class>com.example.LogoutServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>logout</servlet-name>
+        <url-pattern>/backend/logout</url-pattern>
+    </servlet-mapping>
+
+
+    <servlet>
+        <servlet-name>profile</servlet-name>
+        <servlet-class>com.example.ProfileServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>profile</servlet-name>
+        <url-pattern>/backend/profile</url-pattern>
+    </servlet-mapping>
+
+
+    <servlet>
+        <servlet-name>like</servlet-name>
+        <servlet-class>com.example.LikeServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>like</servlet-name>
+        <url-pattern>/backend/like</url-pattern>
+    </servlet-mapping>
+
+
+    <servlet>
+        <servlet-name>favorite</servlet-name>
+        <servlet-class>com.example.FavoriteServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>favorite</servlet-name>
+        <url-pattern>/backend/favorites</url-pattern>
+    </servlet-mapping>
+
+
+    <servlet>
+        <servlet-name>temper</servlet-name>
+        <servlet-class>com.example.TemperServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>temper</servlet-name>
+        <url-pattern>/backend/temper</url-pattern>
+    </servlet-mapping>
+
+
+    <servlet>
+        <servlet-name>untemper</servlet-name>
+        <servlet-class>com.example.UntemperServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>untemper</servlet-name>
+        <url-pattern>/backend/untemper</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>image</servlet-name>
+        <servlet-class>com.example.ImageServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>image</servlet-name>
+        <url-pattern>/image/*</url-pattern>
     </servlet-mapping>
 </web-app>
