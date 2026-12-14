@@ -1,4 +1,5 @@
 import { useState, FocusEvent, useEffect } from "react";
+import "../styles/AutocompleteSelect.css";
 
 interface AutocompleteSelectProps {
     allTagsList: string[];
@@ -52,28 +53,29 @@ export function AutocompleteSelect({
     return (
         <section className="select-section"
             onBlur={(e) => handleBlur(e)}>
-          <h2 className="section-title">{sectionTitle}</h2>
-          <p className="section-description">{sectionDescription}</p>
-          
-          <input
-            type="text"
-            className="filter-input"
-            placeholder={`${inputPlaceholder}`}
-            value={selectInput}
-            onChange={(e) => setSelectInput(e.target.value)}
-            onFocus={() => setOpenHint(true)}  />
-          {openHint && filteredSuggestions.length > 0 && (
-            <ul className="hint-list">
-            {filteredSuggestions.map((tag) => (
-                <li key={tag}
-                    className="hint-option"
-                    tabIndex={-1}
-                    onClick={() => handleSelect(tag)} >
-                    {tag}
-                </li>
-            ))}
-            </ul>
-        )}
+          <h2 className="select-section-title">{sectionTitle}</h2>
+          <p className="select-section-description">{sectionDescription}</p>
+          <div className="select-box">
+            <input
+                type="text"
+                className="select-input"
+                placeholder={`${inputPlaceholder}`}
+                value={selectInput}
+                onChange={(e) => setSelectInput(e.target.value)}
+                onFocus={() => setOpenHint(true)}  />
+            {openHint && filteredSuggestions.length > 0 && (
+                <ul className="select-hint-list">
+                {filteredSuggestions.map((tag) => (
+                    <li key={tag}
+                        className="select-hint-option"
+                        tabIndex={-1}
+                        onClick={() => handleSelect(tag)} >
+                        {tag}
+                    </li>
+                ))}
+                </ul>
+            )}
+          </div>
         </section>
     );
 }

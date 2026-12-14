@@ -1,5 +1,6 @@
 import { useState, FocusEvent } from "react";
 import { Tag } from "../types/Types.tsx";
+import "../styles/AutocompleteInput.css";
 
 interface AutocompleteInputProps {
     allTagsList: Tag[];
@@ -53,42 +54,43 @@ export function AutocompleteInput({
         setTagsListInput('');
     };
 
-    const handleBlur = (e: FocusEvent<HTMLElement>) => {
+    const handleBlur = (e: FocusEvent<HTMLDivElement>) => {
         if (!e.currentTarget.contains(e.relatedTarget)) {
             setOpenHint(false);
         }
     };
 
     return (
-        <section className={`filter-section ${isBlackList ? "black-list-section" : "white-list-section"}`}
-            onBlur={(e) => handleBlur(e)} >
+        <section className={`filter-section ${isBlackList ? "black-list-section" : "white-list-section"}`}>
           <h2 className="section-title">{sectionTitle}</h2>
           <p className="section-description">{sectionDescription}</p>
-          
-          <input
-            type="text"
-            className="filter-input"
-            placeholder={`${inputPlaceholder}`}
-            value={tagsListInput}
-            onChange={(e) => setTagsListInput(e.target.value)}
-            onKeyDown={handleTagsListAdd}
-            onFocus={() => setOpenHint(true)} />
-          {openHint && filteredSuggestions.length > 0 && (
-            <ul className="hint-list">
-            {filteredSuggestions.map((tag) => (
-                <li key={tag.id}
-                    className="hint-option"
-                    tabIndex={-1}
-                    onClick={() => handleSelect(tag)} >
-                    {tag.title}
-                </li>
-            ))}
-            </ul>
-        )}
+          <div className="input-box"
+            onBlur={(e) => handleBlur(e)}>
+            <input
+                type="text"
+                className="filter-input"
+                placeholder={`${inputPlaceholder}`}
+                value={tagsListInput}
+                onChange={(e) => setTagsListInput(e.target.value)}
+                onKeyDown={handleTagsListAdd}
+                onFocus={() => setOpenHint(true)} />
+            {openHint && filteredSuggestions.length > 0 && (
+                <ul className="hint-list">
+                {filteredSuggestions.map((tag) => (
+                    <li key={tag.id}
+                        className="hint-option"
+                        tabIndex={-1}
+                        onClick={() => handleSelect(tag)} >
+                        {tag.title}
+                    </li>
+                ))}
+                </ul>
+            )}
+          </div>
           
           <div className="tags-container">
             {tagsList.map((tag) => (
-              <span key={tag.id} className={`"tag ${isBlackList ? "tag-black" : "tag-white"}"`}>
+              <span key={tag.id} className={`tag ${isBlackList ? "tag-black" : "tag-white"}`}>
                 {tag.title}
                 <button 
                   className="tag-remove" 

@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Recipe } from "../types/Types";
+import "../styles/RecipeCard.css";
 
 interface RecipeCardProps {
     recipeData: Recipe;
@@ -11,6 +12,10 @@ interface RecipeCardProps {
 export function RecipeCard({ recipeData, onOpen, onNext } : RecipeCardProps) {
     const navigate = useNavigate();
     const [recipe, setRecipe] = useState(recipeData);
+    const [animDirection, setAnimDirection] = useState<boolean | null>(null);
+
+    const cardRef = useRef<HTMLDivElement>(null);
+    const [touchStart, setTouchStart] = useState<{ x: number; y: number } | null>(null);
 
     const requestLogin = () => {
         navigate(`/login?redirect=/recipes`);
@@ -67,28 +72,83 @@ export function RecipeCard({ recipeData, onOpen, onNext } : RecipeCardProps) {
         temperRecipe();
     };
 
+    const processAction = async (action: boolean) => {
+        if (!recipe) return;
+
+        setAnimDirection(action);
+
+        if (action) {
+            try {
+                await toggleFavorite();
+            } catch (error) {
+                console.error('Не удалось добавить в избранное, но продолжаем работу:', error);
+            }
+        } else {
+            temperRecipe();
+        }
+    };
+
+    const handleStart = (clientX: number, clientY: number) => {
+        setTouchStart({ x: clientX, y: clientY });
+    };
+
+    const handleEnd = (clientX: number, clientY: number) => {
+        if (!touchStart || !cardRef.current) return;
+
+        const diffX = clientX - touchStart.x;
+        const rect = cardRef.current.getBoundingClientRect();
+        const swipeThreshold = window.innerWidth * 0.25;
+
+        if (Math.abs(diffX) >= swipeThreshold) {
+            processAction(diffX > 0);
+        } else {
+            const relX = clientX - rect.left;
+            const leftEdge = rect.width * 0.25;
+            const rightEdge = rect.width * 0.75;
+
+            if (relX <= leftEdge) {
+                processAction(false);
+            } else if (relX >= rightEdge) {
+                processAction(true);
+            }
+        }
+
+        setTouchStart(null);
+    };
+
+    const onMouseDown = (e: React.MouseEvent) => handleStart(e.clientX, e.clientY);
+    const onMouseUp = (e: React.MouseEvent) => handleEnd(e.clientX, e.clientY);
+    const onTouchStart = (e: React.TouchEvent) => handleStart(e.touches[0].clientX, e.touches[0].clientY);
+    const onTouchEnd = (e: React.TouchEvent) => handleEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+
+    const stopPropagation = (e: React.MouseEvent | React.TouchEvent) => {
+        e.stopPropagation();
+    };
+
     return (
-        <div>
-            <div className="recipe-info">
-                <img src={recipe.imageUrl} 
-                    alt={recipe.title} 
-                    className="detail-image" />
-                <h1 className="detail-title">{recipe.title}</h1>
-                <p className="detail-description">{recipe.description}</p>
-                <p>Калории: {recipe.calories}</p>
-                <p>Белки: {recipe.proteins}</p>
-                <p>Жиры: {recipe.fats}</p>
-                <p>Углеводы: {recipe.carbs}</p>
-                <ul>
-                    Ингредиенты
+        <div className="recipe-card">
+            <div ref={cardRef}
+                className={`card-info ${animDirection ? `animate-${animDirection}` : ''}`}
+                onMouseDown={onMouseDown}
+                onMouseUp={onMouseUp}
+                onTouchStart={onTouchStart}
+                onTouchEnd={onTouchEnd}>
+                {recipe.imageUrl !== undefined && recipe.imageUrl.length !== 0 && (
+                    <img src={recipe.imageUrl} 
+                        alt={recipe.title} 
+                        className="card-image" />)}
+                <h2 className="card-title">{recipe.title}</h2>
+                <p className="card-description">{recipe.description}</p>
+                <ul className="card-list card-ingredient-list">
+                    Ингредиенты:
                     {recipe.ingredients.map((ingredient) => (
-                        <li>{ingredient.title}</li>
+                        <li key={ingredient.title + ingredient.id}>{ingredient.title}</li>
                     ))}
                 </ul>
-                <ul>
-                    Теги
+                <ul className="card-list card-tag-list">
+                    Теги:
                     {recipe.tags.map((tag) => (
-                        <li>{tag.title}</li>
+                        <li key={tag.title + tag.id}>{tag.title}</li>
                     ))}
                 </ul>
                 <label>
@@ -97,17 +157,25 @@ export function RecipeCard({ recipeData, onOpen, onNext } : RecipeCardProps) {
                         low={3} high={6}
                         value={recipe.difficulty}>{recipe.difficulty}/10</meter>           
                 </label>
-                <p>Время приготовления: {recipe.cookingTime}</p>
+                <p>Время приготовления: {recipe.cookingTime} мин</p>
             </div>
-            <fieldset>
-                <button onClick={temperRecipe}>Скрыть</button>
-                <button onClick={onOpen}>Раскрыть</button>
-                <label>
+            <fieldset className="card-buttons">
+                <button className="card-btn-temper"
+                    onClick={temperRecipe}
+                    onMouseDown={stopPropagation}
+                    onTouchStart={stopPropagation}>✖️</button>
+                <button className="card-btn-open"
+                    onClick={onOpen}
+                    onMouseDown={stopPropagation}
+                    onTouchStart={stopPropagation}>Раскрыть</button>
+                <label className="card-btn-fav"
+                    onMouseDown={stopPropagation}
+                    onTouchStart={stopPropagation}>
                     <input 
+                        className="fav-checkbox"
                         type="checkbox" 
-                        checked={recipe.favorite}
+                        defaultChecked={recipe.favorite}
                         onClick={toggleFavorite} />
-                    В избранное
                 </label>
             </fieldset>
         </div>

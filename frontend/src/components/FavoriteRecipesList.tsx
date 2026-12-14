@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Recipe } from '../types/Types.tsx';
-import '../screens/RecipesScreen.css';
-import '../screens/SearchScreen.css';
+import '../styles/RecipesScreen.css';
 import { RecipesList } from '../components/RecipesList.tsx';
 
 interface FavRecipesListProps {

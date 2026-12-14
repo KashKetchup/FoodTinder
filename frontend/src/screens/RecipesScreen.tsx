@@ -1,13 +1,19 @@
-import { useState } from "react";
-import './RecipesScreen.css';
+import { useState, useEffect } from "react";
+import { useOutletContext } from 'react-router-dom';
+import type { LayoutContextType } from '../layouts/Layout';
 import { Filters } from '../components/Filters';
 import { RecipeDetails } from '../components/RecipeDetails';
 import { RecipesList } from "../components/RecipesList";
 import { RecipesCards } from "../components/RecipesCards";
-import { Navigation } from "../components/Navigation";
 import { FiltersValues, Recipe } from '../types/Types.tsx';
+import '../styles/RecipesScreen.css';
 
 export default function RecipesScreen() {
+  const { setTitle } = useOutletContext<LayoutContextType>();
+
+  useEffect(() => {
+    setTitle('Рецепты');
+  }, [setTitle]);
     const emptyFilters = {
         incIngs: [],
         excIngs: [],
@@ -70,46 +76,53 @@ export default function RecipesScreen() {
     };
 
     return (
-      <div className="container">
-        <header className="header"><h1>Рецепты</h1></header>
-        <main>
-          {openedRecipe !== null && (
-            <RecipeDetails 
-              recipe={openedRecipe}
-              onClose={() => setOpenedRecipe(null)} />
-          )}
-          {filterOpen && (
-            <Filters 
-              filters={filters}
-              onApply={applyFilters} />
-          )}
-          <button 
+      <div className="recipes-container">
+        {openedRecipe !== null && (
+          <RecipeDetails 
+            recipe={openedRecipe}
+            onClose={() => setOpenedRecipe(null)} />
+        )}
+        {filterOpen && (
+          <Filters 
+            filters={filters}
+            onApply={applyFilters} />
+        )}
+        <fieldset className="recipes-action-buttons">
+          <fieldset className="btn-group-filters">
+            <button className="btn-open-filters btn-filter"
+              onClick={() => setFilterOpen(true)}>
+              Фильтры
+            </button>
+            {(filters.incIngs.length !== 0 
+            || filters.excIngs.length !== 0
+            || filters.incTags.length !== 0
+            || filters.excTags.length !== 0) && (
+            <button className="btn-filter btn-clear-filters"
+              onClick={clearFilters}>
+              ×
+            </button>)}
+          </fieldset>
+          <button className={mode ? "change-cards" : "change-list"}
             onClick={() => {
               setHasMore(true);
               setRecipes([]);
               setMode(!mode);}}>
-            Показать {mode ? "списком" : "карточками"}
+            {mode ? "≡" : "⊞"}
           </button>
-          <button className="btn-filter" onClick={() => setFilterOpen(true)}>
-            Фильтры
-          </button>
-          <button className="btn-clear-filters" onClick={clearFilters}>
-            Очистить фильтры
-          </button>
-          {mode ? 
-            (<RecipesCards 
-              recipes={recipes}
-              hasMore={hasMore}
-              needMore={loadMore}
-              onRecipeOpen={(recipe: Recipe) => setOpenedRecipe(recipe)} />) : 
-            (<RecipesList 
-              recipes={recipes}
-              hasMore={hasMore}
-              showLikeButton={true}
-              noRecipesMessage="Нет рецептов, удовлетворяющих фильтрам"
-              needMore={loadMore}
-              onRecipeClick={(recipe: Recipe) => setOpenedRecipe(recipe)}/>)}
-          </main>
-        <Navigation />
-      </div>);
+        </fieldset>
+        {mode ? 
+          (<RecipesCards 
+            recipes={recipes}
+            hasMore={hasMore}
+            needMore={loadMore}
+            onRecipeOpen={(recipe: Recipe) => setOpenedRecipe(recipe)} />) : 
+          (<RecipesList 
+            recipes={recipes}
+            hasMore={hasMore}
+            showLikeButton={true}
+            noRecipesMessage="Нет рецептов, удовлетворяющих фильтрам"
+            needMore={loadMore}
+            onRecipeClick={(recipe: Recipe) => setOpenedRecipe(recipe)}/>)}
+      </div>
+    );
 }

@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Navigation } from "../components/Navigation";
+import { useNavigate, useOutletContext } from 'react-router-dom';
+import type { LayoutContextType } from '../layouts/Layout';
 import { Profile, Tag } from "../types/Types";
 import { AutocompleteInput } from "../components/AutocompleteInput";
+import "../styles/ProfileScreen.css";
 
 export default function ProfileScreen() {
+  const { setTitle } = useOutletContext<LayoutContextType>();
+
+  useEffect(() => {
+    setTitle('Профиль');
+  }, [setTitle]);
     const navigate = useNavigate();
     const [profile, setProfile] = useState<Profile>();
     const [altProfile, setAltProfile] = useState<Profile>();
@@ -62,6 +68,9 @@ export default function ProfileScreen() {
     };
 
     const updateProfile = async () => {
+        if (altProfile === undefined || altProfile.name.length < 4) {
+            return;
+        }
         const requestOptions = {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -156,21 +165,27 @@ export default function ProfileScreen() {
     };
 
     return (
-        <div className="container">
-            <header className="header">
-            <h1 className="header-title">Профиль</h1>
-            </header>
-            <main className="profile-page">
-                <input id="profile-name"
-                    type="text"
-                    value={altProfile.name}
-                    onChange={(e) => setAltProfile((oldProfile) => {
-                        if (oldProfile !== undefined) {
-                            return {...oldProfile, name: e.target.value};
-                        }
-                        return oldProfile;
-                    })}/>
-                <input id="profile-birthday"
+        <div className="profile-container">
+            <label className="profile-name">
+                <span className="profile-name-title">Имя</span>
+                <span className="checked-wrapper">
+                    <input className="profile-name-input checked-value"
+                        type="text"
+                        value={altProfile.name}
+                        onChange={(e) => setAltProfile((oldProfile) => {
+                            if (oldProfile !== undefined) {
+                                return {...oldProfile, name: e.target.value};
+                            }
+                            return oldProfile;
+                        })}
+                        minLength={4}
+                        required/>
+                    <span className="checked-hint">Длина должна быть не меньше 4</span>
+                </span>
+            </label>
+            <label className="profile-birthday">
+                <span className="profile-birthday-title">Дата рождения</span>
+                <input className="profile-birthday-input"
                     type="date"
                     value={altProfile.birthday}
                     onChange={(e) => setAltProfile((oldProfile) => {
@@ -179,36 +194,10 @@ export default function ProfileScreen() {
                         }
                         return oldProfile;
                     })}/>
-                <fieldset>
-                    <legend>Пол</legend>
-                    <label>
-                        <input id="profile-sex-male"
-                            name="sex"
-                            type="radio"
-                            checked={altProfile.sex}
-                            onChange={() => setAltProfile((oldProfile) => {
-                                if (oldProfile !== undefined) {
-                                    return {...oldProfile, sex: true};
-                                }
-                                return oldProfile;
-                            })}/>
-                        Мужской
-                    </label>
-                    <label>
-                        <input id="profile-sex-female"
-                            name="sex"
-                            type="radio"
-                            checked={!altProfile.sex}
-                            onChange={() => setAltProfile((oldProfile) => {
-                                if (oldProfile !== undefined) {
-                                    return {...oldProfile, sex: false};
-                                }
-                                return oldProfile;
-                            })}/>
-                        Женский
-                    </label>
-                </fieldset>
-                <input id="profile-height"
+            </label>
+            <label className="profile-height">
+                <span className="profile-height-title">Рост</span>
+                <input className="profile-height-input"
                     type="number"
                     value={altProfile.height}
                     onChange={(e) => setAltProfile((oldProfile) => {
@@ -217,7 +206,10 @@ export default function ProfileScreen() {
                         }
                         return oldProfile;
                     })}/>
-                <input id="profile-weight"
+            </label>
+            <label className="profile-weight">
+                <span className="profile-weight-title">Вес</span>
+                <input className="profile-weight-input"
                     type="number"
                     value={altProfile.weight}
                     onChange={(e) => setAltProfile((oldProfile) => {
@@ -226,75 +218,104 @@ export default function ProfileScreen() {
                         }
                         return oldProfile;
                     })}/>
-                <input id="profile-email"
-                    hidden={true}
-                    type="email"
-                    value={altProfile.email}
-                    onChange={(e) => setAltProfile((oldProfile) => {
-                        if (oldProfile !== undefined) {
-                            return {...oldProfile, email: e.target.value};
-                        }
-                        return oldProfile;
-                    })}/>
-                
-                <AutocompleteInput
-                    allTagsList={allIngs}
-                    tagsList={altProfile.excIngs}
-                    defaultTag={null}
-                    sectionTitle="Аллергены"
-                    sectionDescription="Рецепты с ними не будут показаны в поиске"
-                    inputPlaceholder="Введите ингредиент и нажмите ','"
-                    emptyMessage="Нет запрещённых ингредиентов"
-                    isBlackList={true}
-                    onAdd={addTag}
-                    onRemove={removeTag} />
+            </label>
+            <input className="profile-email"
+                hidden={true}
+                type="email"
+                value={altProfile.email}
+                onChange={(e) => setAltProfile((oldProfile) => {
+                    if (oldProfile !== undefined) {
+                        return {...oldProfile, email: e.target.value};
+                    }
+                    return oldProfile;
+                })}/>
+            <fieldset className="profile-sex">
+                <legend className="profile-sex-legend">Пол</legend>
+                <label className="profile-sex-male">
+                    <input className="profile-sex-male-input"
+                        name="sex"
+                        type="radio"
+                        checked={altProfile.sex > 0}
+                        onChange={() => setAltProfile((oldProfile) => {
+                            if (oldProfile !== undefined) {
+                                return {...oldProfile, sex: 1};
+                            }
+                            return oldProfile;
+                        })}/>
+                    Мужской
+                </label>
+                <label className="profile-sex-female">
+                    <input className="profile-sex-female-input"
+                        name="sex"
+                        type="radio"
+                        checked={altProfile.sex <= 0}
+                        onChange={() => setAltProfile((oldProfile) => {
+                            if (oldProfile !== undefined) {
+                                return {...oldProfile, sex: 0};
+                            }
+                            return oldProfile;
+                        })}/>
+                    Женский
+                </label>
+            </fieldset>
+            
+            <AutocompleteInput
+                allTagsList={allIngs}
+                tagsList={altProfile.excIngs}
+                defaultTag={null}
+                sectionTitle="Аллергены"
+                sectionDescription="Рецепты с ними не будут показаны в поиске"
+                inputPlaceholder="Введите ингредиент и нажмите ','"
+                emptyMessage="Нет запрещённых ингредиентов"
+                isBlackList={true}
+                onAdd={addTag}
+                onRemove={removeTag} />
 
-                <AutocompleteInput
-                    allTagsList={allTags}
-                    tagsList={altProfile.excTags}
-                    defaultTag={null}
-                    sectionTitle="Запрещённые теги"
-                    sectionDescription="Рецепты с ними не будут показаны в поиске"
-                    inputPlaceholder="Введите тег и нажмите ','"
-                    emptyMessage="Нет запрещённых тегов"
-                    isBlackList={true}
-                    onAdd={addTag}
-                    onRemove={removeTag} />
+            <AutocompleteInput
+                allTagsList={allIngs}
+                tagsList={altProfile.incIngs}
+                defaultTag={null}
+                sectionTitle="Обязательные ингредиенты"
+                sectionDescription="При поиске рецепты будут их содержать"
+                inputPlaceholder="Введите ингредиент и нажмите ','"
+                emptyMessage="Нет запрещённых ингредиентов"
+                isBlackList={false}
+                onAdd={addTag}
+                onRemove={removeTag} />
 
-                <AutocompleteInput
-                    allTagsList={allIngs}
-                    tagsList={altProfile.incIngs}
-                    defaultTag={null}
-                    sectionTitle="Обязательные ингредиенты"
-                    sectionDescription="При поиске рецепты будут содержать"
-                    inputPlaceholder="Введите ингредиент и нажмите ','"
-                    emptyMessage="Нет запрещённых ингредиентов"
-                    isBlackList={false}
-                    onAdd={addTag}
-                    onRemove={removeTag} />
+            <AutocompleteInput
+                allTagsList={allTags}
+                tagsList={altProfile.excTags}
+                defaultTag={null}
+                sectionTitle="Запрещённые теги"
+                sectionDescription="Рецепты с ними не будут показаны в поиске"
+                inputPlaceholder="Введите тег и нажмите ','"
+                emptyMessage="Нет запрещённых тегов"
+                isBlackList={true}
+                onAdd={addTag}
+                onRemove={removeTag} />
 
-                <AutocompleteInput
-                    allTagsList={allTags}
-                    tagsList={altProfile.incTags}
-                    defaultTag={null}
-                    sectionTitle="Обязательные теги"
-                    sectionDescription="При поиске рецепты будут ими отмечены"
-                    inputPlaceholder="Введите тег и нажмите ','"
-                    emptyMessage="Нет запрещённых тегов"
-                    isBlackList={false}
-                    onAdd={addTag}
-                    onRemove={removeTag} />
-
-                <button id="btn-reset-profile"
-                    disabled={JSON.stringify(profile) == JSON.stringify(altProfile)}
-                    onClick={() => setAltProfile(profile)}>Отменить изменения</button>
-                <button id="btn-update-profile"
+            <AutocompleteInput
+                allTagsList={allTags}
+                tagsList={altProfile.incTags}
+                defaultTag={null}
+                sectionTitle="Обязательные теги"
+                sectionDescription="При поиске рецепты будут ими отмечены"
+                inputPlaceholder="Введите тег и нажмите ','"
+                emptyMessage="Нет запрещённых тегов"
+                isBlackList={false}
+                onAdd={addTag}
+                onRemove={removeTag} />
+            <fieldset className="profile-buttons">
+                <button className="profile-save"
                     disabled={JSON.stringify(profile) == JSON.stringify(altProfile)}
                     onClick={updateProfile}>Сохранить изменения</button>
-                <button id="btn-logout"
-                    onClick={logout}>Выйти</button>
-            </main>
-            <Navigation />
+                <button className="profile-reset"
+                    disabled={JSON.stringify(profile) == JSON.stringify(altProfile)}
+                    onClick={() => setAltProfile(profile)}>Отменить изменения</button>
+                <button className="profile-exit"
+                onClick={logout}>Выйти</button>
+            </fieldset>
         </div>
     );
 }

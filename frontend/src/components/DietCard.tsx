@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useOutletContext } from 'react-router-dom';
+import type { LayoutContextType } from '../layouts/Layout';
 import type { Diet, Recipe, Ingredient } from '../types/Types.tsx';
-import '../screens/DietsScreen.css';
-import '../screens/SearchScreen.css';
 import { AddDietRecipePopup } from '../components/AddDietRecipePopup.tsx';
 import { ShopListPopup } from '../components/ShopListPopup.tsx';
 import { RecipeDetails } from '../components/RecipeDetails';
+import '../styles/DietsCard.css';
 
 interface DietsCardProps {
     name: string;
@@ -17,6 +17,11 @@ interface DietsCardProps {
 
 export function DietsCard({ name, id, startMeals, 
     onMealsUpdate, onClose }: DietsCardProps) {
+  const { setTitle } = useOutletContext<LayoutContextType>();
+
+  useEffect(() => {
+    setTitle(name);
+  }, [setTitle]);
   const [meals, setMeals] = useState<string[]>(startMeals);
   const [diet, setDiet] = useState<Diet>();
   const [openAdd, setOpenAdd] = useState(false);
@@ -190,70 +195,82 @@ useEffect(() => {
   }
 
   return (
-    <div className="container">
-      <header className="header">
-        <h1 className="header-title">{name}</h1>
-      </header>
-      {openList && (
-        <ShopListPopup
-          ingredients={ingredients} 
-          onClose={() => setOpenList(false)}/>)
-      }
-      {openAdd && (
-        <AddDietRecipePopup
-          mealsNames={meals}
-          onApply={addRecipe}
-          onClose={() => setOpenAdd(false)}/>)
-      }
-      {openedRecipe !== null && (
-        <RecipeDetails 
-            recipe={openedRecipe} 
-            onClose={() => setOpenedRecipe(null)} />
-      )}
-      <main>
-        <button id="next-day-diet"
-          disabled={dayDietIndex === 0}
-          onClick={prevDayDiet}>&lt;</button>
-        <button  id="prev-day-diet"
-          disabled={dayDietIndex === diet.dayDiets.length - 1}
-          onClick={nextDayDiet}>&gt;</button>
+    <div className="diets-card-container">
+        {openList && (
+            <ShopListPopup
+            ingredients={ingredients} 
+            onClose={() => setOpenList(false)}/>)
+        }
+        {openAdd && (
+            <AddDietRecipePopup
+            mealsNames={meals}
+            onApply={addRecipe}
+            onClose={() => setOpenAdd(false)}/>)
+        }
+        {openedRecipe !== null && (
+            <RecipeDetails 
+                recipe={openedRecipe} 
+                onClose={() => setOpenedRecipe(null)} />
+        )}
         {diet.dayDiets.map(
-          (dayDiet, index) => index === dayDietIndex && (
-          <section key={index}>
-            <h2>День {index + 1}</h2>
-            {meals.map((meal) => (Object.hasOwn(dayDiet, meal) && (
-              <div key={meal}>
-                <p>{meal}</p>
-                {dayDiet[meal].map((recipe) => (
-                  <div key={recipe.id}>
-                    <div className="recipe-info"
-                      onClick={() => setOpenedRecipe(recipe)}>
-                        <img src={recipe.imageUrl} alt={recipe.title}/>
-                        <p>{recipe.title}</p>
-                    </div>
-                    <button
-                      onClick={() => removeRecipe(recipe, meal, index)}>x</button>
-                  </div>           
-                ))}
-              </div>
-            )))}
-            <button
-              id='add-recipe'
-              onClick={() => {
+            (dayDiet, index) => index === dayDietIndex && (
+            <section className="diet-card-main"
+                key={index}>
+            <fieldset className="diet-card-days-buttons">
+                <button className="prev-day-diet"
+                    disabled={dayDietIndex === 0}
+                    onClick={prevDayDiet}>&lt;</button>
+                <h2 className="diet-card-day-title">День {index + 1}</h2>
+                <button className="next-day-diet"
+                    disabled={dayDietIndex === diet.dayDiets.length - 1}
+                    onClick={nextDayDiet}>&gt;</button>
+            </fieldset>
+            
+            <button className='diet-card-add-recipe'
+                onClick={() => {
                 setAddIndex(index);
                 setOpenAdd(true);
-              }}>
-              [+]
+                }}>
+                + Добавить
             </button>
-          </section>
+            <div className="diet-card-meals">
+            {meals.map((meal) => (Object.hasOwn(dayDiet, meal) && (
+                <details className="diet-card-meal-block" 
+                    key={meal}
+                    open={true}>
+                    <summary className="diet-card-meal-title">{meal}</summary>
+                    <div className="diet-card-meal-recipes-block">
+                        {dayDiet[meal].map((recipe) => (
+                            <div className="diet-card-recipe-block"
+                                key={recipe.id}>
+                                <div className="diet-card-recipe-info"
+                                    onClick={() => setOpenedRecipe(recipe)}>
+                                    {recipe.imageUrl !== undefined && recipe.imageUrl.length !== 0 && (
+                                        <img className="diet-card-recipe-photo"
+                                            src={recipe.imageUrl} 
+                                            alt={recipe.title}/>)}
+                                    <p className="diet-card-recipe-title">{recipe.title}</p>
+                                </div>
+                                <button className="diet-card-remove-recipe"
+                                    onClick={() => removeRecipe(recipe, meal, index)}>×</button>
+                            </div>           
+                        ))}
+                    </div>
+                </details>
+            )))}
+            </div>
+            </section>
         ))}
-        <button onClick={onClose}>
-          К списку
-        </button>
-        <button onClick={summarizeIngredients}>
-          Список покупок
-        </button>
-      </main>
+        <fieldset className="diet-card-action-buttons">
+            <button className="diet-card-back"
+                onClick={onClose}>
+                &lt; К списку
+            </button>
+            <button className="diet-card-shop-list"
+                onClick={summarizeIngredients}>
+                Список покупок
+            </button>
+        </fieldset>
     </div>
   );
 }

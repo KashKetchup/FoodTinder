@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useOutletContext } from 'react-router-dom';
+import type { LayoutContextType } from '../layouts/Layout';
 import { DietInfo } from '../types/Types.tsx';
-import { Navigation } from '../components/Navigation.tsx';
-import './DietsScreen.css';
-import './SearchScreen.css';
+import '../styles/DietsScreen.css';
 import { DietsCard } from '../components/DietCard.tsx';
 import { DietsList } from '../components/DietsList.tsx';
 
@@ -11,6 +10,11 @@ export default function DietsScreen() {
   const [openedDiet, setOpenedDiet] = useState<DietInfo | null>(null);
   const [dietsInfo, setDietsInfo] = useState<DietInfo[]>();
   const navigate = useNavigate();
+  const { setTitle } = useOutletContext<LayoutContextType>();
+
+  useEffect(() => {
+    setTitle('Рационы');
+  }, [setTitle]);
 
   const requestLogin = () => {
     navigate(`/login?redirect=/diets`);
@@ -99,7 +103,7 @@ export default function DietsScreen() {
   }
 
   return (
-    <div className="container">
+    <div className="diets-container">
       {openedDiet !== null ? (
         <DietsCard 
           name={openedDiet.name}
@@ -114,7 +118,6 @@ export default function DietsScreen() {
           onDietDelete={deleteDiet}
           onDietOpen={(diet: DietInfo) => setOpenedDiet(diet)}/>
       )}
-      <Navigation />
     </div>
   );
 }

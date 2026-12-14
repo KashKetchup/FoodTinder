@@ -1,0 +1,247 @@
+.diets-card-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    min-height: 0;   
+}
+
+.diet-card-recipe-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 8px;
+  cursor: pointer;
+  border: 1px solid #e0e0e0;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  border-left: 4px solid #f0c040; 
+}
+
+.diet-card-main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 8px;
+    gap: 8px;
+}
+
+.diet-card-add-recipe {
+    align-self: center;
+    width: clamp(120px, 50%, 100%);
+    font-size: 24px;
+    font-weight: bold;
+    padding: 8px;
+    border-radius: 30px;
+    border: 3px solid black;
+    background-color: white;
+    cursor: pointer;
+}
+
+.diet-card-add-recipe:hover {
+    background-color: rgb(212, 212, 212);
+}
+
+.diet-card-days-buttons, .diet-card-action-buttons {
+    display: flex;
+    border: none;
+    position: sticky;
+}
+
+.diet-card-days-buttons {
+    top: 0;
+    align-items: center;
+    justify-content: center;   
+}
+
+.diet-card-action-buttons {
+    bottom: 0;
+    gap: 6px;
+}
+
+.prev-day-diet, .next-day-diet {
+    flex: 0.3;
+    font-size: 24px;
+    padding: 6px;
+    font-weight: bold;
+    border: 4px solid rgb(90, 0, 0);
+    background-color: rgb(255, 248, 233);;
+    color: rgb(90, 0, 0);
+    border-radius: 12px;
+}
+
+.diet-card-back, .diet-card-shop-list {
+    flex: 0.5;
+    font-size: 24px;
+    padding: 6px;
+    font-weight: bold;
+    border-radius: 15px;
+}
+
+.diet-card-days-buttons button:enabled, .diet-card-action-buttons button {
+    cursor: pointer;
+}
+
+.prev-day-diet {
+    border-right: none;
+    border-top-right-radius: 0px;
+    border-bottom-right-radius: 0px;
+}
+
+.next-day-diet {
+    border-left: none;
+    border-top-left-radius: 0px;
+    border-bottom-left-radius: 0px;
+}
+
+.next-day-diet:disabled, .prev-day-diet:disabled {
+    border: 4px solid rgb(151, 137, 137);
+    background-color: rgb(223, 222, 220);
+    color: rgb(144, 131, 131);
+}
+
+.next-day-diet:enabled:hover, .prev-day-diet:enabled:hover {
+    background-color: rgb(215, 215, 215);
+}
+.prev-day-diet:disabled {
+    border-right: none;
+}
+
+.next-day-diet:disabled {
+    border-left: none;
+}
+
+.diet-card-back, .diet-card-shop-list {
+    background-color: white;
+}
+
+.diet-card-back {
+    border: 3px solid blue;
+    color: blue;
+}
+
+.diet-card-shop-list {
+    border: 3px solid green;
+    color: green;
+}
+
+.diet-card-back:hover {
+    background-color: rgb(192, 213, 255);
+}
+
+.diet-card-shop-list:hover {
+    background-color: rgb(210, 255, 210);
+}
+
+.diet-card-main h2, .diet-card-main h3 {
+    text-align: center;
+}
+
+.diet-card-day-title {
+    flex: 0.4;
+    padding: 8px;
+    border: 4px solid rgb(90, 0, 0);
+    background-color: rgb(255, 248, 233);;
+    color: rgb(90, 0, 0);
+}
+
+.diet-card-meals {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 6px;
+    flex: 1;
+}
+
+.diet-card-remove-recipe {
+    background-color: red;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    color: white;
+    border-radius: 18px;
+    font-size: 24px;
+    font-weight: bold;
+    padding: 6px;
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+}
+
+.diet-card-remove-recipe:hover {
+    background-color: rgb(255, 89, 89);
+}
+
+.diet-card-meal-title {
+    font-weight: bold;
+    font-size: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    cursor: pointer;
+}
+
+.diet-card-meal-title::before {
+    content: '▶';
+    margin-right: 10px;
+}
+
+.diet-card-meal-block[open] .diet-card-meal-title::before {
+    content: '▼';
+    margin-right: 10px;
+}
+
+.diet-card-meal-block {
+    padding: 3px;
+}
+
+.diet-card-meal-block {
+    border: 2px solid black;
+    border-radius: 12px;
+    background-color: rgb(228, 228, 228);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.diet-card-recipe-block:active:not(:has .diet-card-remove-recipe:hover) {
+  transform: scale(0.98);
+}
+
+.diet-card-recipe-info {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+}
+
+.diet-card-recipe-info p {
+    display: inline-flex;
+    align-items: center;
+}
+
+.diet-card-recipe-image {
+  width: 80px;
+  height: 80px;
+  min-width: 80px;
+  border-radius: 8px;
+  object-fit: cover;
+  background-color: #e8e8e8;
+}
+
+.diet-card-recipe-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

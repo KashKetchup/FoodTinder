@@ -1,9 +1,8 @@
 import { useEffect, useRef } from 'react';
 import type { Recipe } from '../types/Types.tsx';
-import '../screens/RecipesScreen.css';
-import '../screens/SearchScreen.css';
 import { RecipeListItem } from '../components/RecipeListItem.tsx';
 import { RecipeLikeButton } from './RecipeLikeButton.tsx';
+import '../styles/RecipesList.css';
 
 interface RecipesListProps {
     recipes: Recipe[];
@@ -46,14 +45,14 @@ export function RecipesList({ recipes, hasMore,
           <p>{noRecipesMessage}</p>
         ) : (recipes.map((recipe) => (
             <div key={recipe.id}
-                className="recipe-container">
-                <label>
-                  {!showLikeButton && (
-                    <input type="radio" 
-                      name="recipes-list-items" />
-                  )}
+                className="list-recipe-container">
+                <label className="list-recipe-radio">
                   <RecipeListItem recipe={recipe} 
                      onClick={(recipe: Recipe) => onRecipeClick(recipe)}/>
+                    {!showLikeButton && (
+                      <input type="radio" 
+                        name="recipes-list-items" />
+                    )}
                 </label>
                 {showLikeButton && (
                   <RecipeLikeButton recipeData={recipe}

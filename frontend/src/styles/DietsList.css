@@ -1,0 +1,83 @@
+.diets-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    padding: 6px;
+    gap: 6px;
+}
+
+.list-diet-add {
+    border-radius: 6px;
+    border: 3px solid blue;
+    background-color: white;
+    color: blue;
+    font-size: 32px;
+    font-weight: bold;
+    position: sticky;
+    top: 0;
+    cursor: pointer;
+}
+
+.list-diet-add:hover {
+    background-color: rgb(191, 208, 255);
+}
+
+.list-diet-items-block {
+    flex: 1;
+}
+
+.list-diet-item {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    justify-content: space-evenly;
+    border-radius: 15px;
+    border-top: 2px solid rgb(198, 198, 198);
+    border-bottom: 3px solid black;
+    cursor: pointer;
+    background-color: white;
+    gap: 8px;
+}
+.list-diet-item:hover:not(:has(.list-diet-edit:hover)):not(:has(.list-diet-del:hover)) {
+    background-color: rgb(230, 230, 230);
+}
+
+.list-diet-info {
+    padding: 12px;
+    flex: 1;
+}
+
+.list-diet-info p {
+    font-style: italic;
+}
+
+.list-diet-edit, .list-diet-del {
+    border-radius: 36px;
+    font-size: 24px;
+    padding: 12px;
+    cursor: pointer;
+    border-left: 5px;
+    border-top: 5px;
+}
+
+.list-diet-del {
+    border-color: brown;
+    background-color: rgb(224, 22, 22);
+    color: white;
+}
+
+.list-diet-edit {
+    border-color: grey;
+    background-color: rgb(232, 232, 232);
+    color: black;
+}
+
+.list-diet-del:hover {
+    background-color: rgb(255, 126, 126);
+}
+
+.list-diet-edit:hover {
+    background-color: rgb(155, 155, 155);
+}

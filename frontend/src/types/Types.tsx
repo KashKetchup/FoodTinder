@@ -1,7 +1,7 @@
 export interface Profile {
   name: string;
   birthday: string;
-  sex: boolean;
+  sex: number;
   height: number;
   weight: number;
   email: string;

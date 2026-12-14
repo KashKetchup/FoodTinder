@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams, useOutletContext } from 'react-router-dom';
+import type { LayoutContextType } from '../layouts/Layout';
 import { sha256 } from 'js-sha256';
-import { Navigation } from '../components/Navigation.tsx';
-import './LoginScreen.css';
+import '../styles/LoginScreen.css';
 
 interface loginData {
   state_flag: number;
@@ -11,6 +11,11 @@ interface loginData {
 };
 
 export default function LoginScreen() {
+  const { setTitle } = useOutletContext<LayoutContextType>();
+
+  useEffect(() => {
+    setTitle('Вход');
+  }, [setTitle]);
   const navigate = useNavigate();
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
@@ -63,17 +68,9 @@ export default function LoginScreen() {
     navigate(`/register?redirect=${redirect}`);
   };
 
-  // Восстановление пароля
-  const handleForgotPassword = () => {
-    alert('Функция восстановления пароля будет реализована позже');
-  };
-
   return (
     <div className="auth-container">
       <div className="auth-box">
-        <h1 className="auth-title">Вход</h1>
-        
-        <div className="input-group">
           <input
             type="input"
             className="auth-input"
@@ -81,9 +78,7 @@ export default function LoginScreen() {
             value={login}
             onChange={(e) => setLogin(e.target.value)}
           />
-        </div>
 
-        <div className="input-group">
           <input
             type="password"
             className="auth-input"
@@ -91,7 +86,6 @@ export default function LoginScreen() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-        </div>
 
         <button className="auth-button login-button" onClick={handleLogin}>
           Войти
@@ -101,13 +95,8 @@ export default function LoginScreen() {
           <button className="auth-link" onClick={handleGoToRegister}>
             Зарегистрироваться
           </button>
-          
-          <button className="auth-link forgot-password" onClick={handleForgotPassword}>
-            Забыли пароль?
-          </button>
         </div>
       </div>
-     <Navigation />
     </div>
   );
 }

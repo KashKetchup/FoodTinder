@@ -1,4 +1,5 @@
 import { Recipe } from "../types/Types";
+import "../styles/RecipesListItem.css";
 
 interface RecipeItemListProps {
     recipe: Recipe;
@@ -8,14 +9,15 @@ interface RecipeItemListProps {
 export function RecipeListItem({ recipe, onClick } : RecipeItemListProps) {
     return (
         <div key={recipe.id}
-            className="recipe-block"
+            className="list-recipe-block"
             onClick={() => onClick(recipe)}>
-            <img src={recipe.imageUrl}
-                alt={recipe.title}
-                className="recipe-image"/>
-            <div className="recipe-info">
-                <h2 className="recipe-title">{recipe.title}</h2>
-                <p className="recipe-description">{recipe.description}</p>
+            {recipe.imageUrl !== undefined && recipe.imageUrl.length !== 0 && (
+                <img src={recipe.imageUrl}
+                    alt={recipe.title}
+                    className="list-recipe-image"/>)}
+            <div className="list-recipe-info">
+                <h2 className="list-recipe-title">{recipe.title}</h2>
+                <p className="list-recipe-description">{recipe.description}</p>
             </div>
         </div>
     );

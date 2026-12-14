@@ -1,31 +1,32 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useOutletContext } from 'react-router-dom';
+import type { LayoutContextType } from '../layouts/Layout';
 import type { Recipe } from '../types/Types.tsx';
-import { Navigation } from '../components/Navigation.tsx';
-import './RecipesScreen.css';
-import './SearchScreen.css';
+import '../styles/RecipesScreen.css';
 import { FavoriteRecipesList } from '../components/FavoriteRecipesList';
 import { RecipeDetails } from '../components/RecipeDetails.tsx';
 
 export default function RecipesScreen() {
   const [openedRecipe, setOpenedRecipe] = useState<Recipe | null>(null);
 
+  const { setTitle } = useOutletContext<LayoutContextType>();
+
+  useEffect(() => {
+    setTitle('Избранные рецепты');
+  }, [setTitle]);
+
   return (
     <div className="container">
-      {/* Заголовок по центру */}
-      <header className="header">
-        <h1 className="header-title">Избранные рецепты</h1>
-      </header>
       {openedRecipe !== null && (
         <RecipeDetails 
             recipe={openedRecipe} 
             onClose={() => setOpenedRecipe(null)} />
       )}
-      <main className="recipe-list">
+      <div className="recipe-list">
           <FavoriteRecipesList 
             showLikeButton={true}
             onRecipeClick={(recipe: Recipe) => setOpenedRecipe(recipe)}/>
-      </main>
-      <Navigation />
+      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Recipe } from "../types/Types";
+import "../styles/RecipeLikeButton.css";
 
 interface RecipeItemListProps {
     recipeData: Recipe;
@@ -41,7 +42,7 @@ export function RecipeLikeButton({ recipeData, origin } : RecipeItemListProps) {
     };
 
     return (
-        <label>
+        <label className="list-btn-fav">
             <input type="checkbox"
                 className="like-recipe-button"
                 checked={recipe.favorite} 

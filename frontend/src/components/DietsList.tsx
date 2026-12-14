@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import type { DietInfo } from '../types/Types.tsx';
-import { Navigation } from '../components/Navigation.tsx';
-import '../screens/DietsScreen.css';
-import '../screens/SearchScreen.css';
 import { CreateDietPopup } from './CreateDietPopup.tsx';
+import '../styles/DietsList.css';
 
 interface DietsListProps {
     dietsInfo: DietInfo[];
@@ -82,35 +80,36 @@ export function DietsList({dietsInfo, onDietAdd, onDietDelete,
     };
 
   return (
-    <div className="container">
-      <header className="header">
-        <h1 className="header-title">Рационы</h1>
-      </header>
-      {createInfo !== null && (
-        <CreateDietPopup 
-            initInfo={createInfo}
-            dietsInfo={dietsInfo}
-            onApply={createDiet}
-            onClose={() => setCreateInfo(null)}/>)
-      }
-      <main>
+    <div className="diets-list">
+        {createInfo !== null && (
+            <CreateDietPopup 
+                initInfo={createInfo}
+                dietsInfo={dietsInfo}
+                onApply={createDiet}
+                onClose={() => setCreateInfo(null)}/>)
+        }
+        <button className="list-diet-add"
+            onClick={() => setCreateInfo(newInfo)}>+ Новый</button>
+        <div className="list-diet-items-block">
         {dietsInfo.map((info) => (
-            <div>
-                <div onClick={() => onDietOpen(info)}>
+            <div className="list-diet-item"
+                key={info.id}>
+                <div className="list-diet-info"
+                    onClick={() => onDietOpen(info)}>
                     <h2>{info.name}</h2>
-                    <p>{info.daysCount} {info.daysCount == 1 ? 
+                    <p>На {info.daysCount} {info.daysCount == 1 ? 
                         "день" : 
                         info.daysCount == 3 ? 
                             "дня" : 
                             "дней"}</p>
                 </div>
-                <button onClick={() => setCreateInfo(info)}>Редактировать</button>
-                <button onClick={() => deleteDiet(info.id)}>Удалить</button>
+                <button className="list-diet-edit"
+                    onClick={() => setCreateInfo(info)}>⚙️</button>
+                <button className="list-diet-del"
+                    onClick={() => deleteDiet(info.id)}>🗑️</button>
             </div>
         ))}
-        <button onClick={() => setCreateInfo(newInfo)}>Добавить новый</button>
-      </main>
-      <Navigation />
+        </div>
     </div>
   );
 }

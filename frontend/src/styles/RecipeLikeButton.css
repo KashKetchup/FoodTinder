@@ -1,0 +1,43 @@
+.list-btn-fav {
+    cursor: pointer;
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
+    border-right: 4px solid grey;
+    border-top: 4px solid grey;
+    border-bottom: 4px solid grey;
+    border-left: 2px solid lightgrey;
+    background-color: white;
+    color: grey;
+    font-size: 40px;
+    display: inline-flex;
+    align-items: center;
+    padding: 6px;
+    right: 0;
+}
+
+.list-btn-fav input[type="checkbox"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.list-btn-fav::before {
+  content: '🩶';
+}
+
+.list-btn-fav:has(input:checked)::before {
+  content: '❤️';
+}
+
+.list-btn-fav:has(input:checked) {
+  border-color: red;
+  border-left-color: lightcoral;
+  color: red;
+}
+
+.list-btn-fav:hover {
+    background-color: rgb(255, 214, 214);
+}

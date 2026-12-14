@@ -1,0 +1,12 @@
+.recipe-list {
+  padding: 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.list-recipe-container {
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+}

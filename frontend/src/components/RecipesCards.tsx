@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Recipe } from '../types/Types.tsx';
-import '../screens/RecipesScreen.css';
 import { RecipeCard } from './RecipeCard.tsx';
+import '../styles/RecipesCards.css';
 
 interface RecipesCardsProps {
     recipes: Recipe[];
@@ -53,10 +53,11 @@ export function RecipesCards({ recipes, hasMore, needMore, onRecipeOpen }: Recip
                 );
         } else {
             return (
-                <div>
-                    <p>Рецепты закончились</p>
-                    <button onClick={resetTempered}>Сбросить</button>
-                </div>);
+                <div className="cards-no-more">
+                    <h2>Упс, рецепты закончились...</h2>
+                    <button onClick={resetTempered}>&lt; Смотреть c начала</button>
+                </div>
+            );
         }
     }
 

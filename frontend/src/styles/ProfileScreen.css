@@ -1,0 +1,113 @@
+.profile-container {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    flex-direction: column; 
+    gap: 4px;
+    padding: 6px;
+}
+
+.profile-name, .profile-birthday, .profile-height, .profile-weight {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.profile-name-input, .profile-birthday-input, .profile-height-input, .profile-weight-input {
+    font-size: 20px;
+    padding: 6px;
+    border-radius: 16px;
+    border: 3px solid black;
+    display: flex;
+    order: 3;
+}
+
+.profile-name-title, .profile-birthday-title, .profile-height-title, .profile-weight-title {
+    font-size: 20px;
+    font-weight: bold;
+    order: 1;
+}
+
+.profile-name::after, .profile-birthday::after, .profile-height::after, .profile-weight::after {
+    content: '';
+    flex: 1;
+    order: 2;
+    border-bottom: 3px solid black;
+    min-width: 16px;
+}
+
+.profile-sex {
+    font-size: 20px;
+    border-radius: 16px;
+    border: 3px solid black;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+}
+
+.profile-sex-legend {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 0 auto;
+}
+
+.profile-buttons {
+    display: flex;
+    border: none;
+    gap: 6px;
+}
+
+.profile-buttons button {
+    flex: 0.33;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 6px;
+    border-radius: 18px;
+}
+
+.profile-buttons button:enabled {
+    cursor: pointer;
+}
+
+.profile-reset {
+    background-color: white;
+    border: 4px solid blue;
+    color: blue;
+}
+
+.profile-reset:disabled {
+    background-color: rgb(184, 184, 184);
+    border: 4px solid rgb(87, 87, 155);
+    color: rgb(71, 71, 138); 
+}
+
+.profile-reset:enabled:hover {
+    background-color: rgb(204, 224, 255);
+}
+
+.profile-save {
+    background-color: white;
+    border: 4px solid green;
+    color: green;
+}
+
+.profile-save:disabled {
+    background-color: rgb(185, 185, 185);
+    border: 4px solid rgb(81, 118, 81);
+    color: rgb(79, 119, 79);
+}
+
+.profile-save:enabled:hover {
+    background-color: rgb(206, 255, 204);
+}
+
+.profile-exit {
+    background-color: white;
+    border: 4px solid red;
+    color: red;
+}
+
+.profile-exit:hover {
+    background-color: rgb(255, 204, 204);
+}
+

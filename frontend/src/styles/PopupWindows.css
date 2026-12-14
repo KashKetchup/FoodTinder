@@ -1,0 +1,30 @@
+.popup-overlay {
+    left: 0;
+    top: 0;
+    position: fixed;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.filters-window, .recipe-details, .create-diet-popup, .add-diet-recipe-popup, .shop-list {
+    border: 3px solid black;
+    margin: 15% auto;
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    width: 90%;
+    height: 90%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+}

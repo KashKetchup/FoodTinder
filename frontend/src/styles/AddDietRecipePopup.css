@@ -1,0 +1,49 @@
+.add-diet-recipe-popup {
+    overflow-y: hidden;
+}
+
+.add-diet-recipes-list {
+    overflow-y: auto;
+}
+
+.add-diet-recipe-title {
+    text-align: center;
+    font-weight: bold;
+    font-size: 24px;
+}
+
+.add-diet-recipe-action-buttons {
+    display: flex;
+    border: none;
+    padding: 0px;
+    gap: 5px;
+}
+
+.add-diet-recipe-action-buttons button {
+    flex: 0.5;
+    font-size: 24px;
+    font-weight: bold;
+    border-radius: 12px;
+    background-color: white;
+    cursor: pointer;
+}
+
+.add-diet-recipe-ok {
+    border: 3px solid green;
+    color: green;
+}
+
+.add-diet-recipe-cancel {
+    border: 3px solid red;
+    color: red;
+}
+
+.add-diet-recipe-ok:hover {
+    background-color: rgb(192, 255, 192);
+}
+
+.add-diet-recipe-cancel:hover {
+    background-color: rgb(255, 213, 213);
+}
+
+

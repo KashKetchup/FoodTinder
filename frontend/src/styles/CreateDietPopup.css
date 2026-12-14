@@ -1,0 +1,128 @@
+.create-diet-popup {
+    align-items: stretch;
+    font-family: Arial, Helvetica, sans-serif;
+    width: 60%;
+    height: 50%;
+    gap: 10px;
+    padding: 18px;
+}
+
+.create-diet-title {
+    text-align: center;
+    font-weight: bold;
+    font-size: 36px;
+}
+
+.create-diet-period {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    flex: 1;
+    align-items: center;
+    justify-content: space-around;
+    padding: 12px;
+    border: 2px solid black;
+    border-radius: 12px;
+}
+
+.create-diet-name, .create-diet-meals {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    justify-content: space-around;
+}
+
+.create-diet-name-title, .create-diet-meals-title {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.create-diet-name-input, .create-diet-meals-input {
+    flex: 1;
+    font-size: 20px;
+    padding: 6px;
+    border-radius: 12px;
+    border: 2px solid black;
+}
+
+.create-diet-period-title {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.create-diet-period-item {
+    border-radius: 12px;
+    flex: 0.33;
+    align-self: stretch;
+    border: 2px solid grey;
+    font-size: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background-color: white;
+}
+
+
+.create-diet-period-item input[type="radio"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+
+.create-diet-period-item:hover, .create-diet-period-item:has(input[type="radio"]:checked) {
+    background-color: rgb(222, 222, 222);
+}
+
+.create-diet-popup-inputs {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+    justify-content: stretch;
+}
+
+.create-diet-action-buttons {
+    border:none;
+    padding: 0px;
+    display: flex;
+    position: sticky;
+    bottom: 0;
+    gap: 5px;
+}
+
+.create-diet-action-buttons button {
+    font-size: 24px;
+    flex: 0.5;
+    cursor: pointer;
+    padding: 12px;
+}
+
+.create-diet-ok {
+    border-radius: 10px;
+    border: 3px solid green;
+    color: green;
+    font-weight: bold;
+    background-color: white;
+}
+
+.create-diet-cancel {
+    border-radius: 10px;
+    border: 3px solid red;
+    color: red;
+    font-weight: bold;
+    background-color: white;
+}
+
+.create-diet-ok:hover {
+    background-color: rgb(188, 255, 182);
+}
+
+.create-diet-cancel:hover {
+    background-color: rgb(255, 195, 195);
+}

@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import './Navigation.css';
+import '../styles/Navigation.css';
 
 export function Navigation() {
     const location = useLocation();
@@ -14,47 +14,41 @@ export function Navigation() {
       <nav className="bottom-nav">
         <button 
           className={`nav-btn ${location.pathname === '/' ? 'active' : ''}`} 
-          onClick={() => handleNavClick('/')}
-        >
+          onClick={() => handleNavClick('/')}>
           <span className="nav-icon">🏠</span>
           <span>Главная</span>
         </button>
 
         <button 
           className={`nav-btn ${location.pathname === '/recipes' ? 'active' : ''}`} 
-          onClick={() => handleNavClick('/recipes')}
-        >
+          onClick={() => handleNavClick('/recipes')}>
           <span className="nav-icon">🍕</span>
           <span>Рецепты</span>
         </button>
 
         <button 
           className={`nav-btn ${location.pathname === '/favorites' ? 'active' : ''}`} 
-          onClick={() => handleNavClick('/favorites')}
-        >
+          onClick={() => handleNavClick('/favorites')}>
           <span className="nav-icon">❤️</span>
           <span>Избранное</span>
         </button>
 
         <button 
           className={`nav-btn ${location.pathname === '/diets' ? 'active' : ''}`} 
-          onClick={() => handleNavClick('/diets')}
-        >
+          onClick={() => handleNavClick('/diets')}>
           <span className="nav-icon">🍽️</span>
           <span>Рационы</span>
         </button>
 
         {document.cookie.match("(^|;)\\s*login\\s*=\\s*([^;]+)") !== null ? (<button 
           className={`nav-btn ${location.pathname === '/profile' ? 'active' : ''}`} 
-          onClick={() => handleNavClick('/profile')}
-        >
+          onClick={() => handleNavClick('/profile')}>
           <span className="nav-icon">👤</span>
           <span>Профиль</span>
         </button>) : 
         (<button 
           className={`nav-btn ${location.pathname.startsWith('/login') ? 'active' : ''}`} 
-          onClick={() => handleNavClick('/login')}
-        >
+          onClick={() => handleNavClick('/login')}>
           <span className="nav-icon">👤</span>
           <span>Войти</span>
         </button>)}

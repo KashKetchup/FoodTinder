@@ -1082,7 +1082,7 @@ public class DatabaseService {
 		return new Profile(
 				res.getString("name"),
 				res.getString("birthdate"),
-				res.getInt("sex") == 1,
+				res.getInt("sex"),
 				res.getInt("height"),
 				res.getInt("weight"),
 				res.getString("email"),
@@ -1452,13 +1452,13 @@ public class DatabaseService {
 	 * Обновить профиль в базе данных
 	 */
 	private void queryUpdateProfileInDB(int userId, String name, 
-			String birthdate, boolean sex, int height, 
+			String birthdate, int sex, int height, 
 			int weight, String email) throws DBException {
 		try (Connection conn = m_dataSource.getConnection();
 				PreparedStatement stmt = conn.prepareStatement(QUERY_UPDATE_PROFILE)) {
 			stmt.setString(1, name);
 			stmt.setString(2, birthdate);
-			stmt.setInt(3, sex ? 1 : 0);
+			stmt.setInt(3, sex > 0 ? 1 : 0);
 			stmt.setInt(4, height);
 			stmt.setInt(5, weight);
 			stmt.setString(6, email);

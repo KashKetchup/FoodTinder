@@ -133,7 +133,7 @@ public class ServletUtils {
 		return String.format(
 	            "{\"name\": \"%s\"" + 
 	            ", \"birthday\": \"%s\"" + 
-	            ", \"sex\": %b" +
+	            ", \"sex\": %d" +
 	            ", \"height\": %d" +
 	            ", \"weight\": %d" +
 	            ", \"email\": \"%s\"" +

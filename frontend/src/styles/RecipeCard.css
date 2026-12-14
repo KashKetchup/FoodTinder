@@ -1,0 +1,181 @@
+.recipe-card {
+    --card-padding: 12px;
+    --card-radius: 20px;
+    padding: var(--card-padding);
+    border: 2px solid black;
+    border-radius: 5px;
+    border-bottom-left-radius: var(--card-radius);
+    border-bottom-right-radius: var(--card-radius);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    flex-grow: 1;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 20px;
+    line-height: 1.25;
+    align-items: stretch;
+}
+
+.card-description {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #444;
+  background-color: #ffffff;
+  padding: 12px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  border-left: 4px solid #f0c040;
+  border-right: 4px solid #f0c040;
+}
+
+.card-image {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  background-color: #e0e0e0;
+}
+
+.card-title {
+    align-self: center;
+    text-align: center;
+}
+
+.card-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.card-buttons {
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    bottom: 0;
+    position: sticky;
+    border: none;
+    padding: 0px;
+    height: 80px;
+    width: calc(100% + var(--card-padding) * 2 + 2px);
+    margin-left: calc(var(--card-padding) * -1 - 1px);
+    margin-right: calc(var(--card-padding) * -1 - 1px);
+    margin-bottom: calc(var(--card-padding) * -1 - 1px);
+}
+
+.card-buttons button, .card-buttons label {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.card-btn-temper, .card-btn-fav {
+    flex: 0.25;
+}
+
+.card-btn-temper {
+    cursor: pointer;
+    border-bottom-left-radius: var(--card-radius);
+    border: 3px solid grey;
+    background-color: white;
+    color: grey;
+}
+
+.card-btn-fav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-bottom-right-radius: var(--card-radius);
+    border: 3px solid grey;
+    background-color: white;
+    text-align: center;
+    color: grey;
+}
+
+.card-btn-open {
+    cursor: pointer;
+    border: 3px solid green;
+    flex: 0.5;
+    background-color: white;
+    color: green;
+}
+
+.card-btn-temper:hover {
+    background-color: rgb(199, 199, 199);
+}
+
+.card-btn-fav:hover {
+    background-color: rgb(255, 204, 204);
+}
+
+.card-btn-open:hover {
+    background-color: rgb(207, 255, 207);
+}
+
+.card-btn-fav input[type="checkbox"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.card-btn-fav::before {
+  content: '🩶';
+}
+
+.card-btn-fav:has(input:checked)::before {
+  content: '❤️';
+}
+
+.card-btn-fav:has(input:checked) {
+  border-color: red;
+  color: red;
+}
+
+.card-list {
+    padding: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    border-radius: 12px;
+    color: #444;
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    background-color: #ffffff;
+    font-size: 16px;
+}
+
+.card-ingredient-list {
+  border-left: 4px solid green;
+  border-right: 4px solid green;
+}
+
+.card-ingredient-list li {
+    border: 2px solid green;
+    background-color: rgb(242, 255, 242);
+}
+
+.card-tag-list {
+  border-left: 4px solid red;
+  border-right: 4px solid red;
+}
+
+.card-tag-list li {
+    border: 2px solid red;
+    background-color: rgb(255, 247, 247);
+}
+
+.card-list li {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 6px;
+    border-radius: 8px;
+    margin-right: 2px;
+    margin-left: 2px;
+    font-size: 16px;
+    white-space: nowrap;
+}
